@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}{{ object.utilisateur.get_full_name }}{% endblock %}
+{% block page_title %}Fiche Employé{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body text-center py-4">
+                <div class="avatar mx-auto mb-3" style="width:72px;height:72px;font-size:28px;border-radius:50%;">
+                    {{ object.utilisateur.first_name|first }}{{ object.utilisateur.last_name|first }}
+                </div>
+                <h5 class="fw-700 mb-1">{{ object.utilisateur.get_full_name }}</h5>
+                <p class="text-muted mb-1">{{ object.poste|default:"Sans poste" }}</p>
+                <span class="badge-statut {% if object.actif %}badge-ok{% else %}badge-annule{% endif %}">
+                    {% if object.actif %}Actif{% else %}Inactif{% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">Informations</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0" style="font-size:14px;">
+                    <dt class="col-5 text-muted">Email</dt>
+                    <dd class="col-7">{{ object.utilisateur.email|default:"—" }}</dd>
+                    <dt class="col-5 text-muted">Tél.</dt>
+                    <dd class="col-7">{{ object.telephone|default:"—" }}</dd>
+                    <dt class="col-5 text-muted">Contrat</dt>
+                    <dd class="col-7">{{ object.get_type_contrat_display }}</dd>
+                    <dt class="col-5 text-muted">Salaire</dt>
+                    <dd class="col-7 fw-600 text-primary">{{ object.salaire|floatformat:0 }} FCFA</dd>
+                    <dt class="col-5 text-muted">Embauché le</dt>
+                    <dd class="col-7">{{ object.date_embauche|date:"d/m/Y" }}</dd>
+                    <dt class="col-5 text-muted">Ancienneté</dt>
+                    <dd class="col-7">{{ object.anciennete_annees }} an{{ object.anciennete_annees|pluralize }}</dd>
+                    {% if object.superviseur %}
+                    <dt class="col-5 text-muted">Superviseur</dt>
+                    <dd class="col-7">{{ object.superviseur }}</dd>
+                    {% endif %}
+                </dl>
+            </div>
+        </div>
+        <div class="d-grid gap-2 mt-3">
+            <a href="{% url 'rh:employe_update' object.pk %}" class="btn btn-primary">Modifier</a>
+            <a href="{% url 'rh:employe_list' %}" class="btn btn-outline-secondary">← Retour</a>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">Historique des affectations</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Poste</th>
+                            <th>Début</th>
+                            <th>Fin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for aff in affectations %}
+                        <tr>
+                            <td class="ps-3 fw-600">{{ aff.poste }}</td>
+                            <td>{{ aff.date_debut|date:"d/m/Y" }}</td>
+                            <td>{{ aff.date_fin|date:"d/m/Y"|default:"<span class='badge-statut badge-ok'>En cours</span>" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">Aucune affectation enregistrée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

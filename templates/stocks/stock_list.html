@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Stocks{% endblock %}
+{% block page_title %}Gestion des Stocks{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <form class="d-flex gap-2">
+        <input type="text" name="q" value="{{ request.GET.q }}" class="form-control"
+            placeholder="Rechercher un ingrédient…" style="width:220px;">
+        <select name="alerte" class="form-select" style="width:160px;">
+            <option value="">Tous les stocks</option>
+            <option value="oui" {% if request.GET.alerte == 'oui' %}selected{% endif %}>⚠ Stocks critiques</option>
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+    </form>
+    <div class="d-flex gap-2">
+        <a href="{% url 'stocks:approv_create' %}" class="btn btn-purple d-flex align-items-center gap-1">
+            <i class="material-icons-round" style="font-size:18px;">add_shopping_cart</i> Commander
+        </a>
+    </div>
+</div>
+
+{% if nb_alertes > 0 %}
+<div class="alert-stock-critique mb-3">
+    <i class="material-icons-round text-danger">warning</i>
+    <strong>{{ nb_alertes }} ingrédient{{ nb_alertes|pluralize }} en dessous du seuil critique</strong>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Ingrédient</th>
+                    <th>Unité</th>
+                    <th>Quantité actuelle</th>
+                    <th>Seuil critique</th>
+                    <th>État</th>
+                    <th>Mise à jour</th>
+                    <th class="pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stocks %}
+                <tr {% if s.est_critique %}class="table-danger" {% endif %}>
+                    <td class="ps-3 fw-600">{{ s.ingredient.nom }}</td>
+                    <td>{{ s.ingredient.unite_mesure }}</td>
+                    <td><strong>{{ s.quantite_actuelle|floatformat:2 }}</strong></td>
+                    <td>{{ s.ingredient.seuil_critique|floatformat:2 }}</td>
+                    <td>
+                        {% if s.est_critique %}
+                        <span class="badge-statut badge-critique">⚠ Critique</span>
+                        {% else %}
+                        <span class="badge-statut badge-ok">✓ OK</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ s.derniere_mise_a_jour|date:"d/m/Y H:i" }}</td>
+                    <td class="pe-3">
+                        <a href="{% url 'stocks:mouvement' s.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="material-icons-round" style="font-size:16px;">swap_vert</i> Mouvement
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">Aucun stock trouvé.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if is_paginated %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link"
+                href="?page={{ page_obj.previous_page_number }}">‹</a></li>{% endif %}
+        <li class="page-item active"><a class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</a>
+        </li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link"
+                href="?page={{ page_obj.next_page_number }}">›</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
