@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}Tables{% endblock %}
+{% block page_title %}Plan de salle{% endblock %}
+{% block content %}
+<div class="row g-3">
+    {% for table in tables %}
+    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+        <div class="card text-center {% if table.est_occupee %}border-danger{% else %}border-success{% endif %}"
+            style="border-width:2px;">
+            <div class="card-body p-3">
+                <div style="font-size:32px;">🪑</div>
+                <div class="fw-700 fs-5">T{{ table.numero }}</div>
+                <div class="text-muted" style="font-size:12px;">{{ table.capacite }} pers.</div>
+                <div class="mt-1">
+                    {% if table.est_occupee %}
+                    <span class="badge-statut badge-occupee">Occupée</span>
+                    {% else %}
+                    <span class="badge-statut badge-libre">Libre</span>
+                    {% endif %}
+                </div>
+                {% if table.localisation %}
+                <small class="text-muted d-block mt-1" style="font-size:11px;">{{ table.localisation }}</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">Aucune table configurée.</div>
+    {% endfor %}
+</div>
+{% endblock %}

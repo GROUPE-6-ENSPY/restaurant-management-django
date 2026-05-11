@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Menus{% endblock %}
+{% block page_title %}Menus de la semaine{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'produits:menu_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+        <i class="material-icons-round" style="font-size:18px;">add</i> Nouveau menu
+    </a>
+</div>
+<div class="row g-3">
+    {% for menu in menus %}
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-600">{{ menu.nom }}</h6>
+                {% if menu.actif %}<span class="badge-statut badge-ok">Actif</span>{% else %}<span
+                    class="badge-statut badge-annule">Archivé</span>{% endif %}
+            </div>
+            <div class="card-body">
+                {% if menu.description %}<p class="text-muted mb-2" style="font-size:13px;">{{ menu.description }}</p>{%
+                endif %}
+                <div class="mb-2" style="font-size:13px;">
+                    📅 {{ menu.date_debut|date:"d/m" }} → {{ menu.date_fin|date:"d/m/Y"|default:"—" }}
+                </div>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for plat in menu.plats.all %}
+                    <span class="badge" style="background:var(--blue-light);color:var(--blue);font-size:12px;">{{
+                        plat.nom }}</span>
+                    {% empty %}
+                    <span class="text-muted" style="font-size:13px;">Aucun plat associé.</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="card-footer bg-transparent d-flex gap-1">
+                <a href="{% url 'produits:menu_update' menu.pk %}"
+                    class="btn btn-sm btn-outline-primary flex-fill">Modifier</a>
+                <a href="{% url 'produits:menu_delete' menu.pk %}" class="btn btn-sm btn-outline-danger">
+                    <i class="material-icons-round" style="font-size:16px;">delete</i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">Aucun menu créé.</div>
+    {% endfor %}
+</div>
+{% endblock %}

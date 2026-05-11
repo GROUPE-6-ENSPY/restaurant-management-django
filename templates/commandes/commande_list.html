@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Commandes{% endblock %}
+{% block page_title %}Gestion des Commandes{% endblock %}
+{% block content %}
+<!-- Barre d'actions -->
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <form class="d-flex gap-2 flex-wrap" method="get">
+        <input type="text" name="q" value="{{ request.GET.q }}" placeholder="N° ou client…" class="form-control"
+            style="width:200px;">
+        <select name="statut" class="form-select" style="width:160px;">
+            <option value="">Tous les statuts</option>
+            {% for val, label in statuts %}
+            <option value="{{ val }}" {% if val==statut_actif %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <select name="type" class="form-select" style="width:160px;">
+            <option value="">Tous les types</option>
+            {% for val, label in types %}
+            <option value="{{ val }}" {% if val==type_actif %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+    </form>
+    <a href="{% url 'commandes:commande_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+        <i class="material-icons-round" style="font-size:18px;">add</i> Nouvelle commande
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">N° Commande</th>
+                    <th>Type</th>
+                    <th>Client / Table</th>
+                    <th>Serveur</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th class="pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cmd in commandes %}
+                <tr>
+                    <td class="ps-3 fw-600" style="color:var(--blue);">
+                        <a href="{% url 'commandes:commande_detail' cmd.pk %}">{{ cmd.numero }}</a>
+                    </td>
+                    <td>{{ cmd.get_type_commande_display }}</td>
+                    <td>{{ cmd.nom_client|default:cmd.table|default:"—" }}</td>
+                    <td>{{ cmd.serveur|default:"—" }}</td>
+                    <td><strong>{{ cmd.montant_total|floatformat:0|intcomma }} FCFA</strong></td>
+                    <td>{{ cmd.date_commande|date:"d/m/Y H:i" }}</td>
+                    <td><span class="badge-statut badge-{{ cmd.statut }}">{{ cmd.get_statut_display }}</span></td>
+                    <td class="pe-3">
+                        <a href="{% url 'commandes:commande_detail' cmd.pk %}" class="btn btn-sm btn-outline-primary"
+                            title="Détail">
+                            <i class="material-icons-round" style="font-size:16px;">visibility</i>
+                        </a>
+                        <a href="{% url 'commandes:facture_create' cmd.pk %}" class="btn btn-sm btn-purple"
+                            title="Facturer">
+                            <i class="material-icons-round" style="font-size:16px;">receipt</i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">Aucune commande trouvée.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link"
+                href="?page={{ page_obj.previous_page_number }}">‹</a></li>{% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}<li class="page-item active"><a class="page-link" href="?page={{ num }}">{{ num
+                }}</a></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}<li class="page-item"><a
+                class="page-link" href="?page={{ num }}">{{ num }}</a></li>{% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}<li class="page-item"><a class="page-link"
+                    href="?page={{ page_obj.next_page_number }}">›</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

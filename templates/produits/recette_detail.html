@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Recette — {{ object.nom }}{% endblock %}
+{% block page_title %}{{ object.nom }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">Ingrédients nécessaires</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Ingrédient</th>
+                            <th>Quantité</th>
+                            <th>Unité</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in compositions %}
+                        <tr>
+                            <td class="ps-3">{{ comp.ingredient.nom }}</td>
+                            <td>{{ comp.quantite }}</td>
+                            <td>{{ comp.ingredient.unite_mesure }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-3">Aucun ingrédient défini.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">Instructions</h6>
+            </div>
+            <div class="card-body">
+                <pre
+                    style="white-space:pre-wrap;font-family:inherit;font-size:14px;color:var(--gray-700);">{{ object.instructions }}</pre>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <dl class="row mb-0" style="font-size:14px;">
+                    <dt class="col-7 text-muted">Niveau</dt>
+                    <dd class="col-5">{{ object.get_niveau_difficulte_display }}</dd>
+                    <dt class="col-7 text-muted">Temps cuisson</dt>
+                    <dd class="col-5">{{ object.temps_cuisson }} min</dd>
+                    <dt class="col-7 text-muted">Portions</dt>
+                    <dd class="col-5">{{ object.nb_portions }}</dd>
+                    <dt class="col-7 text-muted fw-700">Coût revient</dt>
+                    <dd class="col-5 fw-700 text-primary">{{ object.cout_revient|floatformat:0 }} FCFA</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="d-grid gap-2">
+            <a href="{% url 'produits:recette_update' object.pk %}" class="btn btn-primary">Modifier la recette</a>
+            <a href="{% url 'produits:recette_list' %}" class="btn btn-outline-secondary">← Retour</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

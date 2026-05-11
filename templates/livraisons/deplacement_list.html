@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Déplacements{% endblock %}
+{% block page_title %}Déplacements{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'livraisons:deplacement_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+        <i class="material-icons-round" style="font-size:18px;">add</i> Planifier
+    </a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Chauffeur</th>
+                    <th>Véhicule</th>
+                    <th>Destination</th>
+                    <th>Départ</th>
+                    <th>Stat.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in deplacements %}
+                <tr>
+                    <td class="ps-3">{{ d.chauffeur }}</td>
+                    <td>{{ d.vehicule|default:"—" }}</td>
+                    <td>{{ d.destination|truncatechars:40 }}</td>
+                    <td>{{ d.date_depart|date:"d/m H:i" }}</td>
+                    <td><span class="badge-statut badge-{{ d.statut }}">{{ d.get_statut_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Aucun déplacement.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Mon Profil{% endblock %}
+{% block page_title %}Mon Profil{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card text-center py-4">
+            <div class="avatar mx-auto mb-3" style="width:80px;height:80px;font-size:32px;border-radius:50%;">
+                {{ utilisateur.first_name|first|upper }}{{ utilisateur.last_name|first|upper }}
+            </div>
+            <h5 class="fw-700 mb-1">{{ utilisateur.get_full_name }}</h5>
+            <p class="text-muted mb-2" style="font-size:14px;">@{{ utilisateur.username }}</p>
+            <span class="badge" style="background:var(--blue-light);color:var(--blue);font-size:13px;">{{
+                utilisateur.get_role_display }}</span>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">Informations du compte</h6>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0" style="font-size:14px;">
+                    <dt class="col-4 text-muted">Nom complet</dt>
+                    <dd class="col-8">{{ utilisateur.get_full_name|default:"—" }}</dd>
+                    <dt class="col-4 text-muted">Email</dt>
+                    <dd class="col-8">{{ utilisateur.email|default:"—" }}</dd>
+                    <dt class="col-4 text-muted">Téléphone</dt>
+                    <dd class="col-8">{{ utilisateur.telephone|default:"—" }}</dd>
+                    <dt class="col-4 text-muted">Rôle</dt>
+                    <dd class="col-8"><strong>{{ utilisateur.get_role_display }}</strong></dd>
+                    <dt class="col-4 text-muted">Embauché le</dt>
+                    <dd class="col-8">{{ utilisateur.date_embauche|date:"d/m/Y"|default:"—" }}</dd>
+                    <dt class="col-4 text-muted">Compte actif</dt>
+                    <dd class="col-8">
+                        {% if utilisateur.is_active %}<span class="badge-statut badge-ok">Oui</span>
+                        {% else %}<span class="badge-statut badge-annule">Non</span>{% endif %}
+                    </dd>
+                    <dt class="col-4 text-muted">Dernière connexion</dt>
+                    <dd class="col-8">{{ utilisateur.last_login|date:"d/m/Y H:i"|default:"—" }}</dd>
+                </dl>
+            </div>
+        </div>
+        {% if user.is_administrateur %}
+        <div class="mt-3">
+            <a href="{% url 'accounts:utilisateur_update' utilisateur.pk %}" class="btn btn-primary">Modifier mon
+                compte</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

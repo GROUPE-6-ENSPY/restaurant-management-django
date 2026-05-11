@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Véhicules{% endblock %}
+{% block page_title %}Flotte de véhicules{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'livraisons:vehicule_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+        <i class="material-icons-round" style="font-size:18px;">add</i> Ajouter un véhicule
+    </a>
+</div>
+<div class="row g-3">
+    {% for v in vehicules %}
+    <div class="col-sm-6 col-lg-4">
+        <div class="card">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="kpi-icon {% if v.disponible %}success{% else %}danger{% endif %}" style="font-size:28px;">
+                    {% if v.type_vehicule == 'moto' %}🏍{% elif v.type_vehicule == 'velo' %}🚲{% else %}🚗{% endif %}
+                </div>
+                <div>
+                    <div class="fw-700">{{ v.immatriculation }}</div>
+                    <div class="text-muted" style="font-size:13px;">{{ v.get_type_vehicule_display }}</div>
+                    <span class="badge-statut {% if v.disponible %}badge-ok{% else %}badge-annule{% endif %}"
+                        style="margin-top:4px;display:inline-flex;">
+                        {% if v.disponible %}Disponible{% else %}En mission{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent">
+                <a href="{% url 'livraisons:vehicule_update' v.pk %}"
+                    class="btn btn-sm btn-outline-primary w-100">Modifier</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-5">Aucun véhicule enregistré.</div>
+    {% endfor %}
+</div>
+{% endblock %}
