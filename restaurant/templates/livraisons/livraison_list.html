@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Livraisons{% endblock %}
+{% block page_title %}Gestion des Livraisons{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <form class="d-flex gap-2" method="get">
+        <select name="statut" class="form-select" style="width:180px;">
+            <option value="">Tous les statuts</option>
+            {% for val, label in statuts %}<option value="{{ val }}" {% if request.GET.statut == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Filtrer</button>
+    </form>
+    <div class="d-flex gap-2">
+        <a href="{% url 'livraisons:livraison_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+            <i class="material-icons-round" style="font-size:18px;">add</i> Nouvelle livraison
+        </a>
+        <a href="{% url 'livraisons:deplacement_create' %}" class="btn btn-purple d-flex align-items-center gap-1">
+            <i class="material-icons-round" style="font-size:18px;">directions_car</i> Déplacement
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">#</th>
+                    <th>Commande</th>
+                    <th>Adresse</th>
+                    <th>Chauffeur</th>
+                    <th>Véhicule</th>
+                    <th>Prévu le</th>
+                    <th>Statut</th>
+                    <th class="pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for liv in livraisons %}
+                <tr>
+                    <td class="ps-3 fw-600 text-primary">{{ liv.pk }}</td>
+                    <td><a href="{% url 'commandes:commande_detail' liv.commande.pk %}">{{ liv.commande.numero }}</a>
+                    </td>
+                    <td
+                        style="font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                        {{ liv.adresse }}</td>
+                    <td>{{ liv.deplacement.chauffeur|default:"—" }}</td>
+                    <td>{{ liv.deplacement.vehicule|default:"—" }}</td>
+                    <td>{{ liv.date_livraison_prevue|date:"d/m H:i"|default:"—" }}</td>
+                    <td><span class="badge-statut badge-{{ liv.statut }}">{{ liv.get_statut_display }}</span></td>
+                    <td class="pe-3">
+                        <a href="{% url 'livraisons:livraison_update' liv.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="material-icons-round" style="font-size:15px;">edit</i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">Aucune livraison.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% if is_paginated %}
+<nav class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link"
+                href="?page={{ page_obj.previous_page_number }}">‹</a></li>{% endif %}
+        <li class="page-item active"><a class="page-link">{{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</a>
+        </li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link"
+                href="?page={{ page_obj.next_page_number }}">›</a></li>{% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

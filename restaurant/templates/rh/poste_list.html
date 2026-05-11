@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Postes{% endblock %}
+{% block page_title %}Postes du restaurant{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{% url 'rh:poste_create' %}" class="btn btn-primary d-flex align-items-center gap-1">
+        <i class="material-icons-round" style="font-size:18px;">add</i> Nouveau poste
+    </a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th class="ps-3">Titre</th>
+                    <th>Salaire de base</th>
+                    <th>Description</th>
+                    <th>Statut</th>
+                    <th class="pe-3">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in postes %}
+                <tr>
+                    <td class="ps-3 fw-600">{{ p.titre }}</td>
+                    <td>{{ p.salaire_base|floatformat:0 }} FCFA</td>
+                    <td style="font-size:13px;color:var(--gray-500);">{{ p.description|truncatechars:60|default:"—" }}
+                    </td>
+                    <td>{% if p.actif %}<span class="badge-statut badge-ok">Actif</span>{% else %}<span
+                            class="badge-statut badge-annule">Inactif</span>{% endif %}</td>
+                    <td class="pe-3">
+                        <div class="d-flex gap-1">
+                            <a href="{% url 'rh:poste_update' p.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="material-icons-round" style="font-size:15px;">edit</i>
+                            </a>
+                            <a href="{% url 'rh:poste_delete' p.pk %}" class="btn btn-sm btn-outline-danger">
+                                <i class="material-icons-round" style="font-size:15px;">delete</i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Aucun poste défini.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

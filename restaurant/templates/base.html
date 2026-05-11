@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Restaurant ENSPY{% endblock %}</title>
+  <meta name="description" content="Application de gestion de restaurant — ENSPY Groupe 6">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Material Icons -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+  <!-- Restaurant CSS -->
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/restaurant.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div id="wrapper">
+
+  <!-- ═══════════════════════════════════════════════════════════ SIDEBAR -->
+  <nav id="sidebar">
+    <!-- Logo / Branding -->
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">🍽</div>
+      <div class="sidebar-brand-text">
+        Restaurant
+        <span>ENSPY Groupe 6</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-nav">
+
+      <p class="nav-section-title">Principal</p>
+
+      <a href="{% url 'dashboard:index' %}"
+         class="sidebar-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+        <i class="material-icons-round">dashboard</i> Tableau de bord
+      </a>
+
+      <p class="nav-section-title">Restauration</p>
+
+      <a href="{% url 'commandes:commande_list' %}"
+         class="sidebar-link {% if request.resolver_match.app_name == 'commandes' and 'reservation' not in request.path and 'table' not in request.path and 'facture' not in request.path %}active{% endif %}">
+        <i class="material-icons-round">receipt_long</i> Commandes
+      </a>
+
+      <a href="{% url 'commandes:reservation_list' %}"
+         class="sidebar-link {% if 'reservation' in request.path %}active{% endif %}">
+        <i class="material-icons-round">event_seat</i> Réservations
+      </a>
+
+      <a href="{% url 'commandes:table_list' %}"
+         class="sidebar-link {% if 'table' in request.path %}active{% endif %}">
+        <i class="material-icons-round">table_restaurant</i> Tables
+      </a>
+
+      <a href="{% url 'commandes:facture_list' %}"
+         class="sidebar-link {% if 'facture' in request.path %}active{% endif %}">
+        <i class="material-icons-round">description</i> Factures
+      </a>
+
+      <p class="nav-section-title">Cuisine</p>
+
+      <a href="{% url 'produits:plat_list' %}"
+         class="sidebar-link {% if 'plats' in request.path %}active{% endif %}">
+        <i class="material-icons-round">restaurant_menu</i> Plats
+      </a>
+
+      <a href="{% url 'produits:recette_list' %}"
+         class="sidebar-link {% if 'recettes' in request.path %}active{% endif %}">
+        <i class="material-icons-round">menu_book</i> Recettes
+      </a>
+
+      <a href="{% url 'produits:ingredient_list' %}"
+         class="sidebar-link {% if 'ingredients' in request.path %}active{% endif %}">
+        <i class="material-icons-round">kitchen</i> Ingrédients
+      </a>
+
+      <a href="{% url 'produits:menu_list' %}"
+         class="sidebar-link {% if 'menus' in request.path %}active{% endif %}">
+        <i class="material-icons-round">local_dining</i> Menus
+      </a>
+
+      <p class="nav-section-title">Inventaire</p>
+
+      <a href="{% url 'stocks:stock_list' %}"
+         class="sidebar-link {% if request.resolver_match.app_name == 'stocks' and 'fournisseur' not in request.path and 'approv' not in request.path %}active{% endif %}">
+        <i class="material-icons-round">inventory_2</i> Stocks
+        {% if nb_stocks_critiques > 0 %}
+          <span class="badge bg-danger ms-auto">{{ nb_stocks_critiques }}</span>
+        {% endif %}
+      </a>
+
+      <a href="{% url 'stocks:fournisseur_list' %}"
+         class="sidebar-link {% if 'fournisseur' in request.path %}active{% endif %}">
+        <i class="material-icons-round">local_shipping</i> Fournisseurs
+      </a>
+
+      <a href="{% url 'stocks:approv_list' %}"
+         class="sidebar-link {% if 'approv' in request.path %}active{% endif %}">
+        <i class="material-icons-round">shopping_cart</i> Approvision.
+      </a>
+
+      <p class="nav-section-title">Logistique</p>
+
+      <a href="{% url 'livraisons:livraison_list' %}"
+         class="sidebar-link {% if request.resolver_match.app_name == 'livraisons' and 'vehicule' not in request.path %}active{% endif %}">
+        <i class="material-icons-round">delivery_dining</i> Livraisons
+      </a>
+
+      <a href="{% url 'livraisons:vehicule_list' %}"
+         class="sidebar-link {% if 'vehicule' in request.path %}active{% endif %}">
+        <i class="material-icons-round">directions_car</i> Véhicules
+      </a>
+
+      {% if user.has_rh_access %}
+      <p class="nav-section-title">Administration</p>
+
+      <a href="{% url 'rh:employe_list' %}"
+         class="sidebar-link {% if request.resolver_match.app_name == 'rh' and 'poste' not in request.path %}active{% endif %}">
+        <i class="material-icons-round">badge</i> Employés
+      </a>
+
+      <a href="{% url 'accounts:utilisateur_list' %}"
+         class="sidebar-link {% if request.resolver_match.app_name == 'accounts' and 'login' not in request.path and 'profil' not in request.path %}active{% endif %}">
+        <i class="material-icons-round">manage_accounts</i> Utilisateurs
+      </a>
+      {% endif %}
+
+    </div><!-- /sidebar-nav -->
+
+    <!-- Sidebar footer -->
+    <div class="sidebar-footer">
+      <a href="{% url 'accounts:profil' %}" class="sidebar-link" style="padding:8px 0;">
+        <div class="avatar">{{ user.get_full_name|first|upper }}{{ user.last_name|first|upper }}</div>
+        <div>
+          <div style="color:#fff;font-size:13px;font-weight:600;">{{ user.get_full_name }}</div>
+          <div style="color:rgba(255,255,255,.4);font-size:11px;">{{ user.get_role_display }}</div>
+        </div>
+      </a>
+    </div>
+
+  </nav><!-- /sidebar -->
+
+  <!-- ════════════════════════════════════════════════════ PAGE CONTENT -->
+  <div id="page-content">
+
+    <!-- Navbar -->
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <button class="btn-icon d-md-none" id="sidebarToggle">
+          <i class="material-icons-round">menu</i>
+        </button>
+        <h1 class="page-title">{% block page_title %}Tableau de bord{% endblock %}</h1>
+      </div>
+      <div class="navbar-right">
+        <!-- Alerte stock -->
+        {% if nb_stocks_critiques > 0 %}
+        <a href="{% url 'stocks:stock_list' %}?alerte=oui" class="btn-icon" title="{{ nb_stocks_critiques }} alertes stock" style="color:var(--danger);border-color:#fca5a5;">
+          <i class="material-icons-round">warning</i>
+        </a>
+        {% endif %}
+
+        <!-- Nouvelle commande rapide -->
+        <a href="{% url 'commandes:commande_create' %}" class="btn btn-primary btn-sm d-none d-md-flex align-items-center gap-1">
+          <i class="material-icons-round" style="font-size:16px;">add</i> Commande
+        </a>
+
+        <!-- Menu utilisateur -->
+        <div class="dropdown">
+          <div class="avatar" data-bs-toggle="dropdown" role="button">
+            {{ user.get_full_name|first|upper }}{{ user.last_name|first|upper }}
+          </div>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0" style="border-radius:12px;min-width:180px;">
+            <li><a class="dropdown-item" href="{% url 'accounts:profil' %}"><i class="material-icons-round me-2" style="font-size:16px;vertical-align:middle;">person</i>Mon profil</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item text-danger">
+                  <i class="material-icons-round me-2" style="font-size:16px;vertical-align:middle;">logout</i>Déconnexion
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </header><!-- /navbar -->
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="px-4 pt-3">
+      {% for msg in messages %}
+      <div class="alert alert-{{ msg.tags }} alert-dismissible fade show" role="alert" style="border-radius:10px;">
+        {{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Content -->
+    <main class="main-content fade-in">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3" style="font-size:12px;color:var(--gray-500);border-top:1px solid var(--gray-200);">
+      Restaurant ENSPY &copy; 2026 — Groupe 6 | Django 4.2 + MySQL 8
+    </footer>
+
+  </div><!-- /page-content -->
+</div><!-- /wrapper -->
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Sidebar toggle -->
+<script>
+  const toggleBtn = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('sidebar');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => sidebar.classList.toggle('show'));
+  }
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

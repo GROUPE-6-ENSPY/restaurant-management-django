@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Tableau de bord — Restaurant{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chart-container {
+        position: relative;
+        height: 260px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ══ KPI Cards ═══════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="material-icons-round">payments</i></div>
+            <div>
+                <div class="kpi-value">{{ ca_mois|floatformat:0|intcomma }} FCFA</div>
+                <div class="kpi-label">Chiffre d'affaires (ce mois)</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon violet"><i class="material-icons-round">receipt_long</i></div>
+            <div>
+                <div class="kpi-value">{{ nb_commandes_mois }}</div>
+                <div class="kpi-label">Commandes ce mois</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon warning"><i class="material-icons-round">hourglass_top</i></div>
+            <div>
+                <div class="kpi-value">{{ nb_commandes_en_attente }}</div>
+                <div class="kpi-label">En attente</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-icon {% if nb_stocks_critiques > 0 %}danger{% else %}success{% endif %}">
+                <i class="material-icons-round">{% if nb_stocks_critiques > 0 %}warning{% else %}check_circle{% endif %}</i>
+            </div>
+            <div>
+                <div class="kpi-value">{{ nb_stocks_critiques }}</div>
+                <div class="kpi-label">Alertes stock critique</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ Alertes stock ════════════════════════════════════════════════════════ -->
+{% if stocks_critiques %}
+<div class="alert-stock-critique mb-4">
+    <i class="material-icons-round text-danger">inventory</i>
+    <div>
+        <strong>⚠ Stocks critiques :</strong>
+        {% for s in stocks_critiques %}
+        <span class="badge badge-critique ms-1">{{ s.ingredient.nom }} ({{ s.quantite_actuelle }} {{ s.ingredient.unite_mesure }})</span>
+        {% endfor %}
+        <a href="{% url 'stocks:stock_list' %}?alerte=oui" class="btn btn-sm btn-danger ms-2"
+            style="border-radius:6px;">
+            Gérer les stocks
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- ══ Charts ════════════════════════════════════════════════════════════════ -->
+<div class="row g-3 mb-4">
+    <!-- CA journalier -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="mb-0 fw-600">Chiffre d'affaires — 30 derniers jours</h6>
+                <span class="badge" style="background:var(--blue-light);color:var(--blue);">FCFA</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="caChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Commandes par statut -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">Commandes par statut</h6>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <div class="chart-container w-100">
+                    <canvas id="statutChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- Top plats -->
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">
+                <h6 class="mb-0 fw-600">🏆 Top 5 plats</h6>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="topPlatsChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dernières commandes -->
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="mb-0 fw-600">Dernières commandes</h6>
+                <a href="{% url 'commandes:commande_list' %}" class="btn btn-sm btn-outline-primary">Voir tout</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">N°</th>
+                            <th>Client</th>
+                            <th>Montant</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cmd in dernieres_commandes %}
+                        <tr>
+                            <td class="ps-3"><a href="{% url 'commandes:commande_detail' cmd.pk %}" class="fw-600"
+                                    style="color:var(--blue);">{{ cmd.numero }}</a></td>
+                            <td>{{ cmd.nom_client|default:"Comptoir" }}</td>
+                            <td>{{ cmd.montant_total|floatformat:0|intcomma }}</td>
+                            <td><span class="badge-statut badge-{{ cmd.statut }}">{{ cmd.get_statut_display }}</span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">Aucune commande</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.color = '#64748b';
+
+    const blue = '#2563EB';
+    const violet = '#7C3AED';
+    const success = '#10b981';
+    const warning = '#f59e0b';
+    const danger = '#ef4444';
+
+    // ── CA journalier ──────────────────────────────────────────────────────────
+    new Chart(document.getElementById('caChart'), {
+        type: 'line',
+        data: {
+            labels: {{ ca_labels| safe }},
+        datasets: [{
+            label: 'CA (FCFA)',
+            data: {{ ca_data| safe }},
+        borderColor: blue,
+        backgroundColor: 'rgba(37,99,235,.08)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: blue,
+    }]
+  },
+        options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+        }
+    }
+});
+
+    // ── Commandes par statut ────────────────────────────────────────────────────
+    new Chart(document.getElementById('statutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: {{ statut_labels| safe }},
+        datasets: [{
+            data: {{ statut_data| safe }},
+        backgroundColor: [warning, blue, success, violet, danger, '#94a3b8'],
+        borderWidth: 0,
+    }]
+  },
+        options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'bottom', labels: { padding: 12, font: { size: 12 } } }
+        },
+        cutout: '70%'
+    }
+});
+
+    // ── Top plats ───────────────────────────────────────────────────────────────
+    new Chart(document.getElementById('topPlatsChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ top_plats_labels| safe }},
+        datasets: [{
+            label: 'Quantité vendue',
+            data: {{ top_plats_data| safe }},
+        backgroundColor: [blue, violet, success, warning, danger],
+        borderRadius: 6,
+    }]
+  },
+        options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } }
+        }
+    }
+});
+</script>
+{% endblock %}
