@@ -19,6 +19,7 @@ class Role(models.TextChoices):
     CAISSIER = 'caissier', _('Caissier')
     GESTIONNAIRE_STOCK = 'gestionnaire_stock', _('Gestionnaire de Stock')
     LIVREUR = 'livreur', _('Livreur')
+    CLIENT = 'client', _('Client')
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -90,6 +91,9 @@ class CustomUser(AbstractUser):
 
     def is_livreur(self):
         return self.role == Role.LIVREUR
+
+    def is_client(self):
+        return self.role == Role.CLIENT
 
     def has_dashboard_access(self):
         """Seuls l'admin et le directeur peuvent voir le tableau de bord analytique."""

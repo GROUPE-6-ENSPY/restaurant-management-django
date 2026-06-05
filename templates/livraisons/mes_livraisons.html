@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Livraisons — {{ request.user.get_full_name }}{% endblock %}
+{% block page_title %}Mes Livraisons{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-muted mb-0">Bonjour {{ request.user.get_full_name }} — voici vos livraisons du jour</p>
+        </div>
+    </div>
+
+    <!-- Filtres statut -->
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <a href="?"
+            class="btn btn-sm {% if not statut_actif %}btn-primary{% else %}btn-outline-secondary{% endif %}">Toutes</a>
+        {% for s, label in statuts %}
+        <a href="?statut={{ s }}"
+            class="btn btn-sm {% if statut_actif == s %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label
+            }}</a>
+        {% endfor %}
+    </div>
+
+    {% if livraisons %}
+    <div class="row g-3">
+        {% for livraison in livraisons %}
+        <div class="col-xl-6">
+            <div
+                class="card border-0 shadow-sm h-100 {% if livraison.statut == 'en_route' %}border-start border-primary border-4{% elif livraison.statut == 'livree' %}border-start border-success border-4{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <h6 class="mb-1">Commande {{ livraison.commande.numero }}</h6>
+                            <div class="text-muted small">
+                                {% if livraison.date_livraison_prevue %}
+                                Prévue : {{ livraison.date_livraison_prevue|date:"d/m/Y H:i" }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% if livraison.statut == 'en_attente' %}<span class="badge bg-warning text-dark">En
+                            attente</span>
+                        {% elif livraison.statut == 'en_route' %}<span class="badge bg-primary">En route 🚀</span>
+                        {% elif livraison.statut == 'livree' %}<span class="badge bg-success">Livrée ✅</span>
+                        {% else %}<span class="badge bg-danger">{{ livraison.get_statut_display }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex align-items-start gap-2 mb-2">
+                        <i class="material-icons-round text-muted" style="font-size:16px;margin-top:2px;">place</i>
+                        <span class="small">{{ livraison.adresse }}</span>
+                    </div>
+
+                    {% if livraison.instructions %}
+                    <div class="d-flex align-items-start gap-2 mb-2">
+                        <i class="material-icons-round text-muted" style="font-size:16px;margin-top:2px;">info</i>
+                        <span class="small text-muted">{{ livraison.instructions }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if livraison.deplacement.vehicule %}
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <i class="material-icons-round text-muted" style="font-size:16px;">directions_car</i>
+                        <span class="small text-muted">{{ livraison.deplacement.vehicule }}</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Boutons de changement de statut -->
+                    {% if livraison.statut == 'en_attente' %}
+                    <form method="post" action="{% url 'livraisons:livraison_statut' livraison.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="statut" value="en_route">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="material-icons-round me-1" style="font-size:16px;">directions_bike</i>Partir en
+                            livraison
+                        </button>
+                    </form>
+                    {% elif livraison.statut == 'en_route' %}
+                    <form method="post" action="{% url 'livraisons:livraison_statut' livraison.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="statut" value="livree">
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="material-icons-round me-1" style="font-size:16px;">check_circle</i>Marquer comme
+                            livrée
+                        </button>
+                    </form>
+                    {% elif livraison.statut == 'livree' %}
+                    <div class="text-success text-center small fw-semibold py-2">
+                        <i class="material-icons-round" style="font-size:16px;vertical-align:middle;">done_all</i>
+                        Livraison terminée le {{ livraison.date_livraison_effective|date:"d/m H:i" }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}">Précédent</a>
+            </li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link"
+                    href="?page={{ page_obj.next_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}">Suivant</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="material-icons-round d-block mb-3" style="font-size:80px;opacity:.2;">delivery_dining</i>
+        <h5>Aucune livraison trouvée</h5>
+        <p>Vous n'avez pas encore de livraisons assignées.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

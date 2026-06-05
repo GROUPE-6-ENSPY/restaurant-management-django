@@ -72,12 +72,17 @@ class CommandeCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         ctx = self.get_context_data()
         formset = ctx['lignes_formset']
-        with transaction.atomic():
-            form.instance.serveur = self.request.user
-            self.object = form.save()
-            if formset.is_valid():
+
+        # Valider le formset AVANT de sauvegarder quoi que ce soit
+        if not formset.is_valid():
+            # Remettre les erreurs visibles et ne rien sauvegarder
+            return self.render_to_response(ctx)
+
+        try:
+            with transaction.atomic():
+                form.instance.serveur = self.request.user
+                self.object = form.save()
                 formset.instance = self.object
-                # Copier le prix du plat dans chaque ligne
                 instances = formset.save(commit=False)
                 for ligne in instances:
                     if not ligne.prix_unitaire:
@@ -89,8 +94,10 @@ class CommandeCreateView(LoginRequiredMixin, CreateView):
                 # Marquer la table comme occupée
                 if self.object.table:
                     self.object.table.reserver()
-            else:
-                return self.form_invalid(form)
+        except Exception as e:
+            form.add_error(None, f"Erreur lors de la création : {e}")
+            return self.render_to_response(ctx)
+
         messages.success(self.request, f"Commande {self.object.numero} créée avec succès.")
         return redirect('commandes:commande_detail', pk=self.object.pk)
 

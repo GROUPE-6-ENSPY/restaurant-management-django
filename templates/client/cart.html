@@ -1,0 +1,99 @@
+{% extends 'client/base_client.html' %}
+{% load humanize %}
+
+{% block title %}Mon Panier — Restaurant ENSPY{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4" style="color:#0f172a;">
+        <i class="material-icons-round" style="vertical-align:middle;color:#2563eb;margin-right:8px;">shopping_cart</i>
+        Mon Panier
+    </h2>
+
+    {% if cart_items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% for item in cart_items %}
+            <div class="card border-0 shadow-sm mb-3" style="border-radius:14px;">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div
+                        style="width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,#dbeafe,#ede9fe);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0;">
+                        🍽
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold" style="color:#0f172a;">{{ item.name }}</div>
+                        <div class="text-muted small">{{ item.price|floatformat:"0"|intcomma }} FCFA / unité</div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <form method="post" action="{% url 'client:update_cart' item.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="decrease">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                style="border-radius:8px; width:32px; height:32px; padding:0;">−</button>
+                        </form>
+                        <span class="fw-bold px-2" style="min-width:28px;text-align:center;">{{ item.quantity }}</span>
+                        <form method="post" action="{% url 'client:update_cart' item.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="increase">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                style="border-radius:8px; width:32px; height:32px; padding:0;">+</button>
+                        </form>
+                    </div>
+                    <div class="fw-bold" style="min-width:100px;text-align:right;color:#0f172a;">
+                        {{ item.subtotal|floatformat:"0"|intcomma }} FCFA
+                    </div>
+                    <form method="post" action="{% url 'client:update_cart' item.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" style="border-radius:8px;"
+                            title="Supprimer">
+                            <i class="material-icons-round" style="font-size:16px;">delete</i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm" style="border-radius:16px; position:sticky; top:90px;">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3" style="color:#0f172a;">Récapitulatif</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Articles</span>
+                        <span class="fw-bold">{{ cart_count }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="fw-bold" style="font-size:18px;">Total</span>
+                        <span class="fw-bold" style="font-size:20px;color:#2563eb;">{{
+                            cart_total|floatformat:"0"|intcomma }} FCFA</span>
+                    </div>
+                    <form method="post" action="{% url 'client:place_order' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"
+                            style="border-radius:10px;font-size:15px;">
+                            <i class="material-icons-round"
+                                style="font-size:18px;vertical-align:middle;">check_circle</i>
+                            Passer la commande
+                        </button>
+                    </form>
+                    <a href="{% url 'client:menu' %}" class="btn btn-outline-secondary w-100 mt-2 py-2"
+                        style="border-radius:10px;font-size:14px;">
+                        Continuer les achats
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="material-icons-round" style="font-size:72px;color:#e2e8f0;">shopping_cart</i>
+        <h4 class="mt-3 fw-bold" style="color:#0f172a;">Votre panier est vide</h4>
+        <p class="text-muted">Parcourez notre menu pour ajouter des plats.</p>
+        <a href="{% url 'client:menu' %}" class="btn btn-primary mt-2">Voir le menu</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

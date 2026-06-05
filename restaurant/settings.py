@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     'rh.apps.RhConfig',
     'livraisons.apps.LivraisonsConfig',
     'dashboard.apps.DashboardConfig',
+    'cuisine.apps.CuisineConfig',
+    'client.apps.ClientConfig',
 ]
 
 # -------------------------------------------------------------------
@@ -81,6 +83,8 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 # Injecte nb_stocks_critiques dans tous les templates
                 'dashboard.context_processors.stock_alerts',
+                # Injecte cart_count pour l'espace client
+                'client.context_processors.cart_context',
             ],
         },
     },
@@ -99,6 +103,9 @@ DATABASES = {
         'PASSWORD': 'User@12345!',
         'HOST': 'localhost',
         'PORT': '3306',
+        'OPTIONS': {
+            'init_command': "SET time_zone = '+00:00'",
+        },
     }
 }
 

@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Tâches — Cuisinier{% endblock %}
+{% block page_title %}Mes Tâches du jour{% endblock %}
+
+{% block welcome_banner %}
+{% include 'dashboard/_welcome_banner.html' with banner_color='#7c2d12' banner_color2='#ea580c' banner_icon='soup_kitchen' banner_subtitle='Vos tâches du jour — Espace Cuisinier' %}
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-warning fw-bold fs-2">{{ nb_mes_taches_en_attente }}</div>
+                    <div class="text-muted small">En attente</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-info fw-bold fs-2">{{ nb_mes_taches_en_cours }}</div>
+                    <div class="text-muted small">En cours</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-success fw-bold fs-2">{{ nb_mes_taches_terminees }}</div>
+                    <div class="text-muted small">Terminées</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tâches -->
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+                    <span><i class="material-icons-round me-2"
+                            style="font-size:18px;vertical-align:middle;">task_alt</i>Mes tâches assignées</span>
+                    <a href="{% url 'cuisine:mes_taches' %}" class="btn btn-sm btn-outline-secondary">Toutes mes
+                        tâches</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for tache in mes_taches %}
+                    <div class="p-3 border-bottom d-flex align-items-start gap-3">
+                        <div class="mt-1">
+                            <span class="badge bg-{{ tache.priorite_couleur }}">{{ tache.get_priorite_display }}</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold">{{ tache.titre }}</div>
+                            {% if tache.description %}
+                            <div class="text-muted small mt-1">{{ tache.description|truncatechars:100 }}</div>
+                            {% endif %}
+                            <div class="text-muted" style="font-size:11px;margin-top:4px;">
+                                Assigné par {{ tache.chef.get_full_name|default:"Chef" }}
+                                {% if tache.date_echeance %}• Échéance : {{ tache.date_echeance|date:"d/m H:i" }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column align-items-end gap-1">
+                            <span class="badge bg-{{ tache.statut_couleur }}">{{ tache.get_statut_display }}</span>
+                            <a href="{% url 'cuisine:tache_detail' tache.pk %}"
+                                class="btn btn-sm btn-outline-primary mt-1">
+                                <i class="material-icons-round" style="font-size:14px;">open_in_new</i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-5">
+                        <i class="material-icons-round d-block mb-2" style="font-size:64px;opacity:.3;">check_circle</i>
+                        <p class="mb-0">Aucune tâche assignée pour l'instant !</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Commandes en cours -->
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="material-icons-round me-2"
+                        style="font-size:18px;vertical-align:middle;">restaurant</i>Commandes à cuisiner
+                </div>
+                <div class="card-body p-0">
+                    {% for cmd in commandes_actives %}
+                    <div class="p-3 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-semibold small">{{ cmd.numero }}</span>
+                            <span class="badge bg-warning text-dark">{{ cmd.get_statut_display }}</span>
+                        </div>
+                        <div class="text-muted" style="font-size:11px;">{{ cmd.date_commande|date:"H:i" }} — {{
+                            cmd.lignes.count }} articles</div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-4">
+                        <i class="material-icons-round d-block mb-2" style="font-size:36px;opacity:.3;">restaurant</i>
+                        Aucune commande active
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

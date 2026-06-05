@@ -1,0 +1,54 @@
+{% extends 'client/base_client.html' %}
+{% load humanize %}
+
+{% block title %}Paiement — Restaurant ENSPY{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm" style="border-radius:20px;">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div
+                            style="width:60px;height:60px;border-radius:50%;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                            <i class="material-icons-round" style="font-size:28px;color:#10b981;">payment</i>
+                        </div>
+                        <h3 class="fw-bold" style="color:#0f172a;">Paiement</h3>
+                        <p class="text-muted small">Commande {{ commande.numero }}</p>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="p-3 mb-4" style="background:#f8fafc;border-radius:12px;">
+                        {% for l in lignes %}
+                        <div class="d-flex justify-content-between py-1">
+                            <span class="small">{{ l.quantite }}× {{ l.plat.nom }}</span>
+                            <span class="small fw-bold">{{ l.sous_total|floatformat:"0"|intcomma }} FCFA</span>
+                        </div>
+                        {% endfor %}
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="fw-bold">Total</span>
+                            <span class="fw-bold" style="color:#2563eb;font-size:18px;">{{
+                                commande.montant_total|floatformat:"0"|intcomma }} FCFA</span>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Mode de paiement</label>
+                            {{ form.mode_paiement }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold"
+                            style="border-radius:10px;font-size:15px;">
+                            <i class="material-icons-round" style="font-size:18px;vertical-align:middle;">lock</i>
+                            Confirmer le paiement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

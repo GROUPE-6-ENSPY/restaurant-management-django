@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Livreur — Restaurant ENSPY{% endblock %}
+{% block page_title %}Mes Livraisons{% endblock %}
+
+{% block welcome_banner %}
+{% include 'dashboard/_welcome_banner.html' with banner_color='#134e4a' banner_color2='#0d9488' banner_icon='delivery_dining' banner_subtitle='Vos livraisons du jour — Espace Livreur' %}
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Compteurs -->
+    <div class="row g-3 mb-4">
+        <div class="col-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-warning fw-bold fs-2">{{ nb_en_attente }}</div>
+                    <div class="text-muted small">En attente</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-primary fw-bold fs-2">{{ nb_en_route }}</div>
+                    <div class="text-muted small">En route</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-success fw-bold fs-2">{{ nb_livrees }}</div>
+                    <div class="text-muted small">Livrées</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Livraisons actives -->
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+                    <span><i class="material-icons-round me-2"
+                            style="font-size:18px;vertical-align:middle;">delivery_dining</i>Mes livraisons
+                        actives</span>
+                    <a href="{% url 'livraisons:mes_livraisons' %}" class="btn btn-sm btn-outline-secondary">Voir
+                        toutes</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for livraison in mes_livraisons_actives %}
+                    <div class="p-4 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-semibold">Commande {{ livraison.commande.numero }}</div>
+                                <div class="d-flex align-items-center gap-1 mt-1">
+                                    <i class="material-icons-round text-muted" style="font-size:16px;">place</i>
+                                    <span class="text-muted small">{{ livraison.adresse|truncatechars:60 }}</span>
+                                </div>
+                                {% if livraison.date_livraison_prevue %}
+                                <div class="text-muted" style="font-size:11px;margin-top:4px;">
+                                    Prévu : {{ livraison.date_livraison_prevue|date:"H:i" }}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="text-end">
+                                {% if livraison.statut == 'en_attente' %}
+                                <span class="badge bg-warning text-dark">En attente</span>
+                                {% elif livraison.statut == 'en_route' %}
+                                <span class="badge bg-primary">🚀 En route</span>
+                                {% else %}
+                                <span class="badge bg-success">Livrée</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex gap-2">
+                            {% if livraison.statut == 'en_attente' %}
+                            <form method="post" action="{% url 'livraisons:livraison_statut' livraison.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="statut" value="en_route">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="material-icons-round me-1"
+                                        style="font-size:14px;">directions_bike</i>Partir en livraison
+                                </button>
+                            </form>
+                            {% elif livraison.statut == 'en_route' %}
+                            <form method="post" action="{% url 'livraisons:livraison_statut' livraison.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="statut" value="livree">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="material-icons-round me-1" style="font-size:14px;">check_circle</i>Marquer
+                                    livrée
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-5">
+                        <i class="material-icons-round d-block mb-2"
+                            style="font-size:64px;opacity:.3;">delivery_dining</i>
+                        <p class="mb-0">Aucune livraison active</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Infos véhicule -->
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="material-icons-round me-2"
+                        style="font-size:18px;vertical-align:middle;">directions_car</i>Mes déplacements
+                </div>
+                <div class="card-body p-0">
+                    {% for dep in mes_deplacements_actifs %}
+                    <div class="p-3 border-bottom">
+                        <div class="fw-semibold small">{{ dep.destination }}</div>
+                        <div class="text-muted" style="font-size:11px;">
+                            {{ dep.vehicule|default:"Véhicule non assigné" }}
+                            <span class="badge bg-{{ dep.statut|yesno:'success,warning' }} ms-2">{{
+                                dep.get_statut_display }}</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-4">
+                        <i class="material-icons-round d-block mb-2"
+                            style="font-size:36px;opacity:.3;">directions_car</i>
+                        Aucun déplacement actif
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'livraisons:mes_livraisons' %}" class="btn btn-sm btn-outline-primary w-100">
+                        Voir toutes mes livraisons
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

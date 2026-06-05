@@ -1,0 +1,41 @@
+{% extends 'client/base_client.html' %}
+
+{% block title %}Connexion — Restaurant ENSPY{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5 col-lg-4">
+            <div class="card border-0 shadow-sm" style="border-radius:20px;">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div
+                            style="width:60px;height:60px;background:linear-gradient(135deg,#2563eb,#7c3aed);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;">
+                            🍽</div>
+                        <h3 class="fw-bold" style="color:#0f172a;">Connexion</h3>
+                        <p class="text-muted small">Accédez à votre espace client</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Nom d'utilisateur</label>
+                            {{ form.username }}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Mot de passe</label>
+                            {{ form.password }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Se connecter</button>
+                    </form>
+
+                    <p class="text-center text-muted small mt-3 mb-0">
+                        Pas encore de compte ? <a href="{% url 'client:register' %}"
+                            style="color:#2563eb;font-weight:600;">S'inscrire</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

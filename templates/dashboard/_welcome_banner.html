@@ -1,0 +1,21 @@
+{# Bandeau de bienvenue personnalise - inclure via block welcome_banner #}
+<div class="px-4 pt-4 pb-0">
+  <div class="card border-0 mb-4 text-white overflow-hidden"
+       style="background: linear-gradient(135deg, {{ banner_color|default:'#4f46e5' }} 0%, {{ banner_color2|default:'#7c3aed' }} 100%);
+              border-radius:16px;">
+    <div class="card-body d-flex align-items-center justify-content-between px-4 py-3">
+      <div>
+        <div style="font-size:22px;font-weight:700;letter-spacing:-.3px;">
+          Bonjour, {{ user.first_name|default:user.username }}&nbsp;!
+        </div>
+        <div style="font-size:13px;opacity:.80;margin-top:2px;">
+          <i class="material-icons-round me-1" style="font-size:14px;vertical-align:middle;">{{ banner_icon|default:'dashboard' }}</i>
+          {{ banner_subtitle|default:'Bienvenue sur votre espace de travail.' }}
+        </div>
+      </div>
+      <div style="font-size:64px;opacity:.12;line-height:1;">
+        <i class="material-icons-round">{{ banner_icon|default:'dashboard' }}</i>
+      </div>
+    </div>
+  </div>
+</div>

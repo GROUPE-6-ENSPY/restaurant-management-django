@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{% if object %}Modifier employé{% else %}Créer un employé{% endif %}{% endblock %}
+{% block page_title %}{% if object %}Modifier {{ object.get_full_name }}{% else %}Créer un compte employé{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-7 col-lg-9">
+
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="{% url 'accounts:employee_list' %}">Employés</a>
+                    </li>
+                    <li class="breadcrumb-item active">
+                        {% if object %}Modifier{% else %}Créer{% endif %}
+                    </li>
+                </ol>
+            </nav>
+
+            <!-- Card formulaire -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-semibold">
+                        <i class="material-icons-round me-2" style="vertical-align:middle;">person_add</i>
+                        {% if object %}Modifier l'employé{% else %}Nouveau compte employé{% endif %}
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    {% if not object %}
+                    <div class="alert alert-info">
+                        <i class="material-icons-round me-2" style="vertical-align:middle;font-size:18px;">info</i>
+                        Le mot de passe que vous définissez ici sera communiqué directement à l'employé. Il pourra le
+                        modifier depuis son profil.
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        {% crispy form %}
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

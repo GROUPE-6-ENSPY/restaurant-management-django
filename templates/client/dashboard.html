@@ -1,0 +1,166 @@
+{% extends 'client/base_client.html' %}
+{% load humanize %}
+
+{% block title %}Mon Espace — Restaurant ENSPY{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Welcome -->
+    <div class="p-4 mb-4" style="background:linear-gradient(135deg,#1e3a5f,#2563eb);border-radius:20px;color:#fff;">
+        <div class="d-flex align-items-center gap-3">
+            <div
+                style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;">
+                <i class="material-icons-round" style="font-size:28px;">person</i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-1">Bonjour {{ user.first_name }} 👋</h3>
+                <p class="mb-0" style="opacity:.8;">Bienvenue dans votre espace personnel</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body text-center p-4">
+                    <div
+                        style="width:48px;height:48px;border-radius:12px;background:rgba(37,99,235,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <i class="material-icons-round" style="color:#2563eb;font-size:24px;">receipt_long</i>
+                    </div>
+                    <div class="fw-bold fs-4" style="color:#0f172a;">{{ nb_commandes }}</div>
+                    <div class="text-muted small">Commandes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body text-center p-4">
+                    <div
+                        style="width:48px;height:48px;border-radius:12px;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <i class="material-icons-round" style="color:#10b981;font-size:24px;">event_seat</i>
+                    </div>
+                    <div class="fw-bold fs-4" style="color:#0f172a;">{{ nb_reservations }}</div>
+                    <div class="text-muted small">Réservations</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body text-center p-4">
+                    <div
+                        style="width:48px;height:48px;border-radius:12px;background:rgba(124,58,237,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <i class="material-icons-round" style="color:#7c3aed;font-size:24px;">description</i>
+                    </div>
+                    <div class="fw-bold fs-4" style="color:#0f172a;">{{ nb_factures }}</div>
+                    <div class="text-muted small">Factures</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card border-0 shadow-sm h-100" style="border-radius:14px;">
+                <div class="card-body text-center p-4">
+                    <div
+                        style="width:48px;height:48px;border-radius:12px;background:rgba(245,158,11,.1);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                        <i class="material-icons-round" style="color:#f59e0b;font-size:24px;">shopping_cart</i>
+                    </div>
+                    <div class="fw-bold fs-4" style="color:#0f172a;">{{ cart_count }}</div>
+                    <div class="text-muted small">Dans le panier</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Orders -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm" style="border-radius:16px;">
+                <div class="card-header bg-transparent p-4 d-flex justify-content-between align-items-center"
+                    style="border-bottom:1px solid #e2e8f0;">
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Commandes récentes</h6>
+                    <a href="{% url 'client:order_history' %}" class="btn btn-sm btn-outline-primary"
+                        style="border-radius:8px;">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for cmd in commandes_recentes %}
+                    <div
+                        class="d-flex align-items-center gap-3 px-4 py-3 {% if not forloop.last %}border-bottom{% endif %}">
+                        <div
+                            style="width:40px;height:40px;border-radius:10px;background:rgba(37,99,235,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="material-icons-round" style="color:#2563eb;font-size:18px;">receipt</i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small" style="color:#0f172a;">{{ cmd.numero }}</div>
+                            <div class="text-muted" style="font-size:11px;">{{ cmd.date_commande|date:"d/m/Y H:i" }}
+                            </div>
+                        </div>
+                        <span class="badge rounded-pill px-2 py-1"
+                            style="font-size:11px;{% if cmd.statut == 'servi' %}background:#d1fae5;color:#065f46;{% elif cmd.statut == 'annule' %}background:#fee2e2;color:#991b1b;{% else %}background:#dbeafe;color:#1e40af;{% endif %}">
+                            {{ cmd.get_statut_display }}
+                        </span>
+                        <span class="fw-bold small">{{ cmd.montant_total|floatformat:"0"|intcomma }} F</span>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-4">Aucune commande récente</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Reservations -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm mb-4" style="border-radius:16px;">
+                <div class="card-header bg-transparent p-4 d-flex justify-content-between align-items-center"
+                    style="border-bottom:1px solid #e2e8f0;">
+                    <h6 class="fw-bold mb-0" style="color:#0f172a;">Réservations à venir</h6>
+                    <a href="{% url 'client:reservation_list' %}" class="btn btn-sm btn-outline-primary"
+                        style="border-radius:8px;">Voir tout</a>
+                </div>
+                <div class="card-body p-0">
+                    {% for r in reservations_venir %}
+                    <div
+                        class="d-flex align-items-center gap-3 px-4 py-3 {% if not forloop.last %}border-bottom{% endif %}">
+                        <div
+                            style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="material-icons-round" style="color:#10b981;font-size:18px;">event</i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="fw-semibold small" style="color:#0f172a;">{{ r.date_reservation|date:"d/m/Y" }}
+                                à {{ r.date_reservation|date:"H:i" }}</div>
+                            <div class="text-muted" style="font-size:11px;">{{ r.nb_personnes }} pers. — Table {{
+                                r.table.numero }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center text-muted py-4">Aucune réservation à venir</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card border-0 shadow-sm" style="border-radius:16px;">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="color:#0f172a;">Actions rapides</h6>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'client:menu' %}" class="btn btn-primary d-flex align-items-center gap-2"
+                            style="border-radius:10px;">
+                            <i class="material-icons-round" style="font-size:18px;">restaurant_menu</i> Commander un
+                            repas
+                        </a>
+                        <a href="{% url 'client:reservation_create' %}"
+                            class="btn btn-outline-primary d-flex align-items-center gap-2" style="border-radius:10px;">
+                            <i class="material-icons-round" style="font-size:18px;">event_seat</i> Réserver une table
+                        </a>
+                        <a href="{% url 'client:cart' %}"
+                            class="btn btn-outline-secondary d-flex align-items-center gap-2"
+                            style="border-radius:10px;">
+                            <i class="material-icons-round" style="font-size:18px;">shopping_cart</i> Mon panier
+                            {% if cart_count %}<span class="badge bg-primary ms-auto">{{ cart_count }}</span>{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

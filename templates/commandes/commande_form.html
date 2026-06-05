@@ -5,37 +5,72 @@
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-xl-9">
-        <form method="post">
+        <form method="post" id="commande-form">
             {% csrf_token %}
+
+            <!-- Informations générales -->
             <div class="card mb-3">
                 <div class="card-header">
                     <h6 class="mb-0 fw-600">Informations de la commande</h6>
                 </div>
-                <div class="card-body">{% crispy form %}</div>
+                <div class="card-body">
+                    {% crispy form %}
+                    <!-- Erreurs non-champs du formulaire principal -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger mt-2">
+                        {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
             </div>
+
+            <!-- Lignes de commande -->
             <div class="card mb-3">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-600">Lignes de commande</h6>
-                    <small class="text-muted">Minimum 1 ligne requise</small>
+                    <h6 class="mb-0 fw-600">Plats commandés</h6>
+                    <div class="d-flex gap-2 align-items-center">
+                        <small class="text-muted">Minimum 1 plat requis</small>
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="add-ligne">
+                            + Ajouter un plat
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body">
                     {{ lignes_formset.management_form }}
-                    <table class="table" id="lignesTable">
+
+                    <!-- Erreurs du formset -->
+                    {% if lignes_formset.non_form_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in lignes_formset.non_form_errors %}
+                        <div>⚠ {{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <table class="table align-middle" id="lignesTable">
                         <thead>
                             <tr>
-                                <th>Plat</th>
-                                <th>Quantité</th>
-                                <th>Notes</th>
-                                <th></th>
+                                <th style="min-width:240px;">Plat</th>
+                                <th style="width:110px;">Quantité</th>
+                                <th>Notes spéciales</th>
+                                <th style="width:80px;">Suppr.</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="lignes-body">
                             {% for f in lignes_formset %}
-                            <tr class="ligne-row">
-                                <td style="min-width:240px;">{{ f.plat }}</td>
-                                <td style="width:100px;">{{ f.quantite }}</td>
+                            <tr class="ligne-row {% if f.errors %}table-danger{% endif %}">
+                                <td>
+                                    {{ f.plat }}
+                                    {% if f.plat.errors %}<div class="text-danger small mt-1">{{ f.plat.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ f.quantite }}
+                                    {% if f.quantite.errors %}<div class="text-danger small mt-1">{{ f.quantite.errors
+                                        }}</div>{% endif %}
+                                </td>
                                 <td>{{ f.notes }}</td>
-                                <td>{{ f.DELETE }}</td>
+                                <td class="text-center">{{ f.DELETE }}</td>
                                 {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
                             </tr>
                             {% endfor %}
@@ -43,11 +78,45 @@
                     </table>
                 </div>
             </div>
+
+            <!-- Bouton UNIQUE de soumission -->
             <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary px-4">✓ Créer la commande</button>
+                <button type="submit" class="btn btn-primary px-5">
+                    <i class="material-icons-round me-1" style="font-size:18px;vertical-align:middle;">check_circle</i>
+                    Créer la commande
+                </button>
                 <a href="{% url 'commandes:commande_list' %}" class="btn btn-outline-secondary">Annuler</a>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+    // Ajout dynamique de ligne de commande
+    (function () {
+        const addBtn = document.getElementById('add-ligne');
+        const tbody = document.getElementById('lignes-body');
+        const totalForms = document.getElementById('id_lignecommande_set-TOTAL_FORMS');
+
+        addBtn.addEventListener('click', function () {
+            const currentCount = parseInt(totalForms.value);
+            // Cloner la première ligne de la table comme gabarit
+            const rows = tbody.querySelectorAll('tr.ligne-row');
+            const template = rows[rows.length - 1].cloneNode(true);
+            // Remplacer l'index dans les attributs name / id
+            template.innerHTML = template.innerHTML.replace(
+                /lignecommande_set-(\d+)/g,
+                'lignecommande_set-' + currentCount
+            );
+            // Vider les valeurs saisies
+            template.querySelectorAll('input, select, textarea').forEach(el => {
+                if (el.type !== 'hidden') el.value = '';
+                if (el.type === 'checkbox') el.checked = false;
+            });
+            template.classList.remove('table-danger');
+            tbody.appendChild(template);
+            totalForms.value = currentCount + 1;
+        });
+    })();
+</script>
 {% endblock %}

@@ -4,7 +4,7 @@ commandes/forms.py — Formulaires pour la gestion des commandes, réservations 
 from django import forms
 from django.forms import inlineformset_factory
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import Layout, Submit, Row, Column, Field
+from crispy_forms.layout import Layout, Submit, Row, Column
 from .models import Commande, LigneCommande, Facture, Reservation, Table
 
 
@@ -23,11 +23,11 @@ class CommandeForm(forms.ModelForm):
         self.fields['table'].queryset = Table.objects.filter(est_occupee=False)
         self.fields['table'].required = False
         self.helper = FormHelper()
-        self.helper.form_method = 'post'
+        self.helper.form_tag = False    # Le tag <form> est géré dans le template
+        self.helper.disable_csrf = True  # CSRF géré dans le template
         self.helper.layout = Layout(
             Row(Column('type_commande', css_class='col-md-6'), Column('table', css_class='col-md-6')),
             'nom_client', 'adresse_livraison', 'notes',
-            Submit('submit', 'Créer la commande', css_class='btn btn-primary'),
         )
 
 

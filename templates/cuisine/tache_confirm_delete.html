@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer la tâche{% endblock %}
+{% block page_title %}Supprimer la tâche{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm border-danger">
+                <div class="card-header bg-danger text-white fw-semibold">
+                    <i class="material-icons-round me-2"
+                        style="font-size:18px;vertical-align:middle;">delete</i>Confirmer la suppression
+                </div>
+                <div class="card-body text-center py-4">
+                    <i class="material-icons-round text-danger mb-3" style="font-size:64px;">warning</i>
+                    <h5>Supprimer la tâche « {{ object.titre }} » ?</h5>
+                    <p class="text-muted">Cette action est irréversible. La tâche sera définitivement supprimée.</p>
+                    <div class="d-flex justify-content-center gap-3 mt-4">
+                        <a href="{% url 'cuisine:tache_list_chef' %}" class="btn btn-outline-secondary">
+                            <i class="material-icons-round me-1" style="font-size:16px;">close</i>Annuler
+                        </a>
+                        <form method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">
+                                <i class="material-icons-round me-1" style="font-size:16px;">delete</i>Oui, supprimer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

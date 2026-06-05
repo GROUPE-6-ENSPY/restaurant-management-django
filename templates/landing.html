@@ -1,0 +1,770 @@
+{% load static %}
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant ENSPY — Cuisine Africaine Authentique</title>
+    <meta name="description"
+        content="Restaurant ENSPY — Saveurs africaines authentiques au cœur de Yaoundé. Commandez en ligne, réservez une table.">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+
+    <style>
+        :root {
+            --blue: #2563eb;
+            --blue-dark: #1d4ed8;
+            --blue-light: #dbeafe;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-500: #64748b;
+            --gray-700: #334155;
+            --gray-900: #0f172a;
+            --warm: #f59e0b;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            color: var(--gray-700);
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* ── Navbar ─────────────────────────────── */
+        .landing-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 16px 0;
+            background: transparent;
+            transition: background .3s, box-shadow .3s;
+        }
+
+        .landing-nav.scrolled {
+            background: rgba(255, 255, 255, .95);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--blue), #7c3aed);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .nav-brand-text {
+            font-weight: 800;
+            font-size: 18px;
+            color: #fff;
+            transition: color .3s;
+        }
+
+        .landing-nav.scrolled .nav-brand-text {
+            color: var(--gray-900);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            font-size: 14px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, .8);
+            transition: color .3s;
+        }
+
+        .landing-nav.scrolled .nav-links a {
+            color: var(--gray-500);
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        .landing-nav.scrolled .nav-links a:hover {
+            color: var(--blue);
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, .15);
+            border: 1px solid rgba(255, 255, 255, .3);
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all .2s;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-nav:hover {
+            background: #fff;
+            color: var(--blue);
+            border-color: #fff;
+        }
+
+        .landing-nav.scrolled .btn-nav {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+        }
+
+        .landing-nav.scrolled .btn-nav:hover {
+            background: var(--blue-dark);
+        }
+
+        /* ── Hero ───────────────────────────────── */
+        .hero {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 40%, #2563eb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 70% 40%, rgba(37, 99, 235, .3) 0%, transparent 60%),
+                radial-gradient(circle at 20% 80%, rgba(124, 58, 237, .2) 0%, transparent 50%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            color: #fff;
+            max-width: 700px;
+            padding: 0 24px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, .1);
+            border: 1px solid rgba(255, 255, 255, .15);
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 24px;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 64px);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 span {
+            color: var(--warm);
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: .8;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero {
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            transition: all .2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-hero-primary {
+            background: var(--warm);
+            color: #0f172a;
+            border: none;
+        }
+
+        .btn-hero-primary:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, .3);
+        }
+
+        .btn-hero-outline {
+            background: transparent;
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, .3);
+        }
+
+        .btn-hero-outline:hover {
+            background: rgba(255, 255, 255, .1);
+            border-color: rgba(255, 255, 255, .5);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            color: rgba(255, 255, 255, .5);
+            z-index: 2;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(8px);
+            }
+        }
+
+        /* ── Sections ───────────────────────────── */
+        .section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--gray-900);
+            margin-bottom: 8px;
+        }
+
+        .section-subtitle {
+            font-size: 16px;
+            color: var(--gray-500);
+            margin-bottom: 48px;
+        }
+
+        /* ── About ──────────────────────────────── */
+        .about-section {
+            background: #fff;
+        }
+
+        .about-feature {
+            padding: 28px;
+            border-radius: 16px;
+            border: 1px solid var(--gray-200);
+            text-align: center;
+            transition: transform .2s, box-shadow .2s;
+            height: 100%;
+        }
+
+        .about-feature:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .08);
+        }
+
+        .about-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 28px;
+        }
+
+        /* ── Menu Preview ──────────────────────── */
+        .menu-section {
+            background: var(--gray-50);
+        }
+
+        .dish-preview {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--gray-200);
+            transition: transform .2s, box-shadow .2s;
+            height: 100%;
+        }
+
+        .dish-preview:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .08);
+        }
+
+        .dish-preview-img {
+            height: 180px;
+            background: linear-gradient(135deg, var(--blue-light), #ede9fe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            overflow: hidden;
+        }
+
+        .dish-preview-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .dish-preview-body {
+            padding: 20px;
+        }
+
+        .dish-preview-name {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--gray-900);
+        }
+
+        .dish-preview-price {
+            font-weight: 800;
+            color: var(--blue);
+            font-size: 18px;
+        }
+
+        /* ── CTA Reservation ───────────────────── */
+        .cta-section {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+            color: #fff;
+            text-align: center;
+        }
+
+        /* ── Footer ─────────────────────────────── */
+        .landing-footer {
+            background: var(--gray-900);
+            color: rgba(255, 255, 255, .6);
+            padding: 48px 0 24px;
+        }
+
+        .landing-footer h6 {
+            color: #fff;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .landing-footer a {
+            color: rgba(255, 255, 255, .7);
+            transition: color .2s;
+        }
+
+        .landing-footer a:hover {
+            color: var(--warm);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 12px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: background .2s;
+        }
+
+        .social-link:hover {
+            background: var(--blue);
+        }
+
+        /* ── Responsive ─────────────────────────── */
+        .nav-mobile-toggle {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .nav-mobile-toggle {
+                display: block;
+                color: #fff;
+                background: none;
+                border: none;
+                font-size: 28px;
+                cursor: pointer;
+            }
+
+            .landing-nav.scrolled .nav-mobile-toggle {
+                color: var(--gray-700);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ NAVBAR ════════════════════════════════════════════════════ -->
+    <nav class="landing-nav" id="landingNav">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="{% url 'landing' %}" class="nav-brand">
+                <img src="{% static 'img/logo.png' %}" alt="Logo" style="width:42px;height:42px;border-radius:12px;">
+                <span class="nav-brand-text">Restaurant ENSPY</span>
+            </a>
+            <button class="nav-mobile-toggle"
+                onclick="document.querySelector('.nav-links').style.display = document.querySelector('.nav-links').style.display === 'flex' ? 'none' : 'flex'">
+                <i class="material-icons-round">menu</i>
+            </button>
+            <div class="nav-links">
+                <a href="#about">À propos</a>
+                <a href="#menu">Menu</a>
+                <a href="#reservation">Réservation</a>
+                <a href="{% url 'client:login' %}" class="btn-nav">Connexion</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ HERO ══════════════════════════════════════════════════════ -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="material-icons-round" style="font-size:16px;color:var(--warm);">star</i>
+                Cuisine Africaine Authentique
+            </div>
+            <h1>Saveurs d'<span>Afrique</span> au cœur de Yaoundé</h1>
+            <p>Découvrez une expérience culinaire unique mêlant traditions camerounaises et créativité moderne. Des
+                plats préparés avec passion et des ingrédients frais locaux.</p>
+            <div class="hero-btns">
+                <a href="{% url 'client:menu' %}" class="btn-hero btn-hero-primary">
+                    <i class="material-icons-round">restaurant_menu</i> Voir le menu
+                </a>
+                <a href="#reservation" class="btn-hero btn-hero-outline">
+                    <i class="material-icons-round">event_seat</i> Réserver une table
+                </a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <i class="material-icons-round" style="font-size:32px;">expand_more</i>
+        </div>
+    </section>
+
+    <!-- ═══ À PROPOS ══════════════════════════════════════════════════ -->
+    <section class="section about-section" id="about">
+        <div class="container text-center">
+            <div class="section-title">Bienvenue au Restaurant ENSPY</div>
+            <div class="section-subtitle">Une cuisine qui raconte l'Afrique à travers ses saveurs</div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4">
+                    <div class="about-feature">
+                        <div class="about-icon" style="background:rgba(37,99,235,.1);">
+                            <i class="material-icons-round" style="color:#2563eb;">restaurant</i>
+                        </div>
+                        <h5 class="fw-bold" style="color:var(--gray-900);">Cuisine Locale</h5>
+                        <p class="text-muted small">Des recettes traditionnelles camerounaises : ndolé, eru, poulet DG,
+                            poisson braisé et bien plus.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="about-feature">
+                        <div class="about-icon" style="background:rgba(16,185,129,.1);">
+                            <i class="material-icons-round" style="color:#10b981;">eco</i>
+                        </div>
+                        <h5 class="fw-bold" style="color:var(--gray-900);">Ingrédients Frais</h5>
+                        <p class="text-muted small">Nous sélectionnons les meilleurs produits locaux, frais du marché,
+                            pour garantir qualité et authenticité.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="about-feature">
+                        <div class="about-icon" style="background:rgba(245,158,11,.1);">
+                            <i class="material-icons-round" style="color:#f59e0b;">groups</i>
+                        </div>
+                        <h5 class="fw-bold" style="color:var(--gray-900);">Ambiance Chaleureuse</h5>
+                        <p class="text-muted small">Un cadre accueillant pour vos repas en famille, entre amis ou vos
+                            événements professionnels.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row align-items-center mt-5">
+                <div class="col-lg-6 text-start">
+                    <h3 class="fw-bold mb-3" style="color:var(--gray-900);">Notre Histoire</h3>
+                    <p class="text-muted" style="line-height:1.8;">
+                        Fondé par des passionnés de la gastronomie africaine, le Restaurant ENSPY est né de la volonté
+                        de
+                        faire découvrir les richesses culinaires du Cameroun. Chaque plat raconte une histoire, chaque
+                        saveur
+                        est un voyage à travers les régions du pays — de l'Ouest avec ses plats épicés au littoral avec
+                        ses
+                        poissons fumés, en passant par le Centre et ses spécialités forestières.
+                    </p>
+                    <p class="text-muted" style="line-height:1.8;">
+                        Notre équipe de chefs expérimentés combine savoir-faire traditionnel et touches créatives
+                        modernes
+                        pour vous offrir une expérience gastronomique mémorable.
+                    </p>
+                </div>
+                <div class="col-lg-6">
+                    <div class="p-4"
+                        style="background:linear-gradient(135deg,var(--blue-light),#ede9fe);border-radius:24px;">
+                        <div class="row g-3 text-center">
+                            <div class="col-6">
+                                <div class="fw-bold fs-2" style="color:var(--blue);">5+</div>
+                                <div class="text-muted small">Années d'expérience</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold fs-2" style="color:var(--blue);">50+</div>
+                                <div class="text-muted small">Plats au menu</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold fs-2" style="color:var(--blue);">1000+</div>
+                                <div class="text-muted small">Clients satisfaits</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="fw-bold fs-2" style="color:var(--blue);">4.8★</div>
+                                <div class="text-muted small">Note moyenne</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ APERÇU MENU ══════════════════════════════════════════════ -->
+    <section class="section menu-section" id="menu">
+        <div class="container text-center">
+            <div class="section-title">Notre Menu</div>
+            <div class="section-subtitle">Un avant-goût de nos spécialités</div>
+
+            <div class="row g-4">
+                {% for plat in featured_dishes %}
+                <div class="col-sm-6 col-lg-3">
+                    <div class="dish-preview">
+                        <div class="dish-preview-img">
+                            {% if plat.image %}
+                            <img src="{{ plat.image.url }}" alt="{{ plat.nom }}">
+                            {% else %}
+                            🍛
+                            {% endif %}
+                        </div>
+                        <div class="dish-preview-body">
+                            <div class="dish-preview-name mb-1">{{ plat.nom }}</div>
+                            <div class="text-muted small mb-2">{{ plat.description|truncatewords:8 }}</div>
+                            <div class="dish-preview-price">{{ plat.prix|floatformat:"0"|intcomma }} FCFA</div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <!-- Static placeholders when no dishes exist -->
+                <div class="col-sm-6 col-lg-3">
+                    <div class="dish-preview">
+                        <div class="dish-preview-img">🍛</div>
+                        <div class="dish-preview-body">
+                            <div class="dish-preview-name mb-1">Ndolé</div>
+                            <div class="text-muted small mb-2">Plat national camerounais</div>
+                            <div class="dish-preview-price">3 500 FCFA</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="dish-preview">
+                        <div class="dish-preview-img">🐔</div>
+                        <div class="dish-preview-body">
+                            <div class="dish-preview-name mb-1">Poulet DG</div>
+                            <div class="text-muted small mb-2">Poulet braisé aux plantains</div>
+                            <div class="dish-preview-price">4 000 FCFA</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="dish-preview">
+                        <div class="dish-preview-img">🐟</div>
+                        <div class="dish-preview-body">
+                            <div class="dish-preview-name mb-1">Poisson braisé</div>
+                            <div class="text-muted small mb-2">Poisson grillé aux épices</div>
+                            <div class="dish-preview-price">3 000 FCFA</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <div class="dish-preview">
+                        <div class="dish-preview-img">🥘</div>
+                        <div class="dish-preview-body">
+                            <div class="dish-preview-name mb-1">Eru</div>
+                            <div class="text-muted small mb-2">Légumes traditionnels</div>
+                            <div class="dish-preview-price">2 500 FCFA</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <a href="{% url 'client:menu' %}" class="btn btn-lg mt-4 px-5 py-3"
+                style="background:var(--blue);color:#fff;border-radius:12px;font-weight:700;">
+                Voir le menu complet <i class="material-icons-round" style="vertical-align:middle;">arrow_forward</i>
+            </a>
+        </div>
+    </section>
+
+    <!-- ═══ RÉSERVATION CTA ══════════════════════════════════════════ -->
+    <section class="section cta-section" id="reservation">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 text-lg-start mb-4 mb-lg-0">
+                    <h2 class="fw-bold mb-3" style="font-size:36px;">Réservez votre table</h2>
+                    <p style="opacity:.7;font-size:16px;line-height:1.7;">
+                        Planifiez votre prochaine visite en réservant directement en ligne.
+                        Choisissez votre date, votre heure et le nombre de convives.
+                        Nous nous occupons du reste !
+                    </p>
+                    <div class="d-flex gap-3 flex-wrap mt-4">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="material-icons-round" style="color:var(--warm);">schedule</i>
+                            <span style="font-size:14px;">Lun - Sam : 11h - 22h</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="material-icons-round" style="color:var(--warm);">schedule</i>
+                            <span style="font-size:14px;">Dim : 12h - 20h</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="p-4 p-md-5"
+                        style="background:rgba(255,255,255,.08);border-radius:24px;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(8px);">
+                        <div
+                            style="width:72px;height:72px;border-radius:50%;background:rgba(245,158,11,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
+                            <i class="material-icons-round" style="font-size:36px;color:var(--warm);">event_seat</i>
+                        </div>
+                        <h4 class="fw-bold mb-2">Prêt à nous rejoindre ?</h4>
+                        <p style="opacity:.6;font-size:14px;" class="mb-4">Réservation rapide et gratuite</p>
+                        <a href="{% url 'client:reservation_create' %}" class="btn btn-lg px-5 py-3"
+                            style="background:var(--warm);color:#0f172a;border-radius:12px;font-weight:700;font-size:15px;">
+                            <i class="material-icons-round" style="vertical-align:middle;">calendar_today</i>
+                            Réserver maintenant
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ════════════════════════════════════════════════════ -->
+    <footer class="landing-footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <img src="{% static 'img/logo.png' %}" alt="Logo"
+                            style="width:36px;height:36px;border-radius:8px;">
+                        <span style="color:#fff;font-weight:700;font-size:16px;">Restaurant ENSPY</span>
+                    </div>
+                    <p style="font-size:13px;line-height:1.7;">
+                        Cuisine africaine authentique au cœur de Yaoundé. Saveurs locales, ambiance chaleureuse et
+                        service
+                        d'exception depuis plus de 5 ans.
+                    </p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Navigation</h6>
+                    <ul class="list-unstyled" style="font-size:13px;line-height:2.2;">
+                        <li><a href="#about">À propos</a></li>
+                        <li><a href="{% url 'client:menu' %}">Menu</a></li>
+                        <li><a href="{% url 'client:reservation_create' %}">Réservation</a></li>
+                        <li><a href="{% url 'client:register' %}">Inscription</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <h6>Horaires</h6>
+                    <ul class="list-unstyled" style="font-size:13px;line-height:2.2;">
+                        <li>Lundi - Samedi : 11h00 - 22h00</li>
+                        <li>Dimanche : 12h00 - 20h00</li>
+                        <li style="color:var(--warm);font-weight:600;">Jours fériés : Fermé</li>
+                    </ul>
+                </div>
+                <div class="col-lg-3">
+                    <h6>Contact</h6>
+                    <ul class="list-unstyled" style="font-size:13px;line-height:2.2;">
+                        <li>📍 Yaoundé, Cameroun</li>
+                        <li>📞 +237 6XX XXX XXX</li>
+                        <li>✉️ contact@restaurant-enspy.cm</li>
+                    </ul>
+                    <div class="social-links mt-3">
+                        <a href="#" class="social-link" title="Facebook"><i
+                                class="material-icons-round">facebook</i></a>
+                        <a href="#" class="social-link" title="Instagram"><i
+                                class="material-icons-round">photo_camera</i></a>
+                        <a href="#" class="social-link" title="Twitter"><i class="material-icons-round">tag</i></a>
+                    </div>
+                </div>
+            </div>
+            <hr style="border-color:rgba(255,255,255,.08);margin:32px 0 16px;">
+            <div class="d-flex justify-content-between flex-wrap" style="font-size:12px;">
+                <span>© 2026 Restaurant ENSPY — Groupe 6 ENSPY. Tous droits réservés.</span>
+                <span>Développé avec ❤️ et Django 4.2</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            document.getElementById('landingNav').classList.toggle('scrolled', window.scrollY > 50);
+        });
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                const target = document.querySelector(a.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+
+</html>

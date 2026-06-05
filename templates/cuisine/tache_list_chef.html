@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Tâches — Chef Cuisinier{% endblock %}
+{% block page_title %}Gestion des Tâches Cuisine{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Stats rapides -->
+    <div class="row g-3 mb-4">
+        <div class="col-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-warning fw-bold fs-2">{{ nb_en_attente }}</div>
+                    <div class="text-muted small">En attente</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-info fw-bold fs-2">{{ nb_en_cours }}</div>
+                    <div class="text-muted small">En cours</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-4 col-xl-2">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body py-3">
+                    <div class="text-success fw-bold fs-2">{{ nb_terminees }}</div>
+                    <div class="text-muted small">Terminées</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card border-0 shadow-sm mb-3">
+        <div class="card-body">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Statut</label>
+                    <select name="statut" class="form-select form-select-sm">
+                        <option value="">Tous les statuts</option>
+                        {% for s, label in statuts %}
+                        <option value="{{ s }}" {% if statut_actif == s %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Priorité</label>
+                    <select name="priorite" class="form-select form-select-sm">
+                        <option value="">Toutes</option>
+                        {% for p, label in priorites %}
+                        <option value="{{ p }}" {% if priorite_active == p %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Cuisinier</label>
+                    <select name="cuisinier" class="form-select form-select-sm">
+                        <option value="">Tous</option>
+                        {% for c in cuisiniers %}
+                        <option value="{{ c.pk }}" {% if cuisinier_actif == c.pk|stringformat:"s" %}selected{% endif %}>{{
+                            c.get_full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm">Filtrer</button>
+                    <a href="{% url 'cuisine:tache_list_chef' %}"
+                        class="btn btn-outline-secondary btn-sm">Réinitialiser</a>
+                    <a href="{% url 'cuisine:tache_create' %}" class="btn btn-success btn-sm ms-auto">
+                        <i class="material-icons-round" style="font-size:14px;">add</i> Nouvelle tâche
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des tâches -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Titre</th>
+                            <th>Cuisinier</th>
+                            <th>Priorité</th>
+                            <th>Statut</th>
+                            <th>Échéance</th>
+                            <th>Créé le</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tache in taches %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold small">{{ tache.titre }}</div>
+                                {% if tache.description %}
+                                <div class="text-muted" style="font-size:11px;">{{ tache.description|truncatechars:50 }}
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="avatar" style="width:28px;height:28px;font-size:10px;">{{
+                                        tache.cuisinier.get_full_name|first|upper }}{{
+                                        tache.cuisinier.last_name|first|upper }}</div>
+                                    <span class="small">{{ tache.cuisinier.get_full_name|default:"—" }}</span>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-{{ tache.priorite_couleur }}">{{ tache.get_priorite_display
+                                    }}</span></td>
+                            <td><span class="badge bg-{{ tache.statut_couleur }}">{{ tache.get_statut_display }}</span>
+                            </td>
+                            <td class="small text-muted">{{ tache.date_echeance|date:"d/m H:i"|default:"—" }}</td>
+                            <td class="small text-muted">{{ tache.date_creation|date:"d/m/Y" }}</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <a href="{% url 'cuisine:tache_detail' tache.pk %}"
+                                        class="btn btn-sm btn-outline-secondary" title="Voir">
+                                        <i class="material-icons-round" style="font-size:14px;">visibility</i>
+                                    </a>
+                                    <a href="{% url 'cuisine:tache_update' tache.pk %}"
+                                        class="btn btn-sm btn-outline-primary" title="Modifier">
+                                        <i class="material-icons-round" style="font-size:14px;">edit</i>
+                                    </a>
+                                    <a href="{% url 'cuisine:tache_delete' tache.pk %}"
+                                        class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                        <i class="material-icons-round" style="font-size:14px;">delete</i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-5">
+                                <i class="material-icons-round d-block mb-2" style="font-size:48px;opacity:.3;">task</i>
+                                Aucune tâche — <a href="{% url 'cuisine:tache_create' %}">Créer la première</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+            </li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+</div>
+{% endblock %}

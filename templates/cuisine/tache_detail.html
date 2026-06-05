@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Tâche : {{ tache.titre }}{% endblock %}
+{% block page_title %}Détail de la tâche{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-{{ tache.priorite_couleur }} me-2">{{ tache.get_priorite_display }}</span>
+                        <span class="badge bg-{{ tache.statut_couleur }}">{{ tache.get_statut_display }}</span>
+                    </div>
+                    {% if user.is_chef_cuisinier or user.is_administrateur %}
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'cuisine:tache_update' tache.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="material-icons-round" style="font-size:14px;">edit</i>
+                        </a>
+                        <a href="{% url 'cuisine:tache_delete' tache.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="material-icons-round" style="font-size:14px;">delete</i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <h4 class="mb-3">{{ tache.titre }}</h4>
+
+                    {% if tache.description %}
+                    <div class="mb-4">
+                        <h6 class="text-muted">Description</h6>
+                        <p>{{ tache.description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="text-muted small mb-1">Cuisinier assigné</div>
+                                <div class="fw-semibold">{{ tache.cuisinier.get_full_name|default:"Non assigné" }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="text-muted small mb-1">Assigné par</div>
+                                <div class="fw-semibold">{{ tache.chef.get_full_name|default:"—" }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="text-muted small mb-1">Date de création</div>
+                                <div class="fw-semibold">{{ tache.date_creation|date:"d/m/Y H:i" }}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="text-muted small mb-1">Échéance</div>
+                                <div class="fw-semibold">{{ tache.date_echeance|date:"d/m/Y H:i"|default:"—" }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if tache.notes_chef %}
+                    <div class="alert alert-info">
+                        <strong>Notes du chef :</strong> {{ tache.notes_chef }}
+                    </div>
+                    {% endif %}
+
+                    {% if tache.notes_cuisinier %}
+                    <div class="alert alert-secondary">
+                        <strong>Notes du cuisinier :</strong> {{ tache.notes_cuisinier }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Changer le statut (cuisinier) -->
+        {% if tache.statut != 'termine' and tache.statut != 'annule' %}
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="material-icons-round me-2" style="font-size:18px;vertical-align:middle;">update</i>Mettre
+                    à jour le statut
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'cuisine:tache_statut' tache.pk %}">
+                        {% csrf_token %}
+                        {% crispy statut_form %}
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-3">
+        <a href="{% if user.is_cuisinier %}{% url 'cuisine:mes_taches' %}{% else %}{% url 'cuisine:tache_list_chef' %}{% endif %}"
+            class="btn btn-outline-secondary">
+            <i class="material-icons-round me-1" style="font-size:16px;">arrow_back</i>Retour
+        </a>
+    </div>
+</div>
+{% endblock %}

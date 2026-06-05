@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Dashboard Directeur — Restaurant ENSPY{% endblock %}
+{% block page_title %}Tableau de bord Directeur{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kpi-card {
+        transition: transform .2s;
+    }
+
+    .kpi-card:hover {
+        transform: translateY(-4px);
+    }
+</style>
+{% endblock %}
+
+{% block welcome_banner %}
+{% include 'dashboard/_welcome_banner.html' with banner_color='#065f46' banner_color2='#059669' banner_icon='business_center' banner_subtitle='Vue d'ensemble du restaurant — Tableau de bord Directeur' %}
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+
+    <!-- KPIs principaux -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3" style="background:rgba(16,185,129,.1)">
+                        <i class="material-icons-round" style="color:#10b981;font-size:32px;">attach_money</i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Chiffre d'affaires</div>
+                        <div class="fw-bold fs-3">{{ ca_mois|floatformat:"0"|intcomma }}</div>
+                        <div class="text-muted small">FCFA ce mois</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3" style="background:rgba(99,102,241,.1)">
+                        <i class="material-icons-round" style="color:#6366f1;font-size:32px;">receipt_long</i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Commandes</div>
+                        <div class="fw-bold fs-3">{{ nb_commandes_mois }}</div>
+                        <div class="text-muted small">ce mois</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="rounded-3 p-3" style="background:rgba(245,158,11,.1)">
+                        <i class="material-icons-round" style="color:#f59e0b;font-size:32px;">pending</i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">En attente</div>
+                        <div class="fw-bold fs-3">{{ nb_commandes_en_attente }}</div>
+                        <div class="text-muted small">commandes</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="card border-0 shadow-sm kpi-card">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div
+                        class="rounded-3 p-3 {% if nb_stocks_critiques > 0 %}bg-danger bg-opacity-10{% else %}bg-success bg-opacity-10{% endif %}">
+                        <i class="material-icons-round"
+                            style="color:{% if nb_stocks_critiques > 0 %}#ef4444{% else %}#10b981{% endif %};font-size:32px;">inventory_2</i>
+                    </div>
+                    <div>
+                        <div class="text-muted small">Alertes stock</div>
+                        <div class="fw-bold fs-3 {% if nb_stocks_critiques > 0 %}text-danger{% endif %}">{{
+                            nb_stocks_critiques }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <!-- Graphique CA journalier -->
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="material-icons-round me-2"
+                        style="font-size:18px;vertical-align:middle;">trending_up</i>Chiffre d'affaires (30 derniers
+                    jours)
+                </div>
+                <div class="card-body">
+                    <canvas id="caChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- Statuts commandes -->
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="material-icons-round me-2"
+                        style="font-size:18px;vertical-align:middle;">donut_small</i>Répartition commandes
+                </div>
+                <div class="card-body d-flex justify-content-center">
+                    <canvas id="statutChart" height="150" style="max-width:220px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Stocks critiques -->
+        {% if stocks_critiques %}
+        <div class="col-xl-4">
+            <div class="card border-0 shadow-sm border-danger">
+                <div class="card-header bg-danger text-white fw-semibold">
+                    <i class="material-icons-round me-2" style="font-size:18px;vertical-align:middle;">warning</i>Stocks
+                    critiques
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        {% for s in stocks_critiques %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span class="small fw-semibold">{{ s.ingredient.nom }}</span>
+                            <span class="badge bg-danger">{{ s.quantite_actuelle }} {{ s.ingredient.unite_mesure
+                                }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'stocks:stock_list' %}?alerte=oui" class="btn btn-sm btn-danger w-100">Gérer les
+                        stocks</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Dernières commandes -->
+        <div class="col-xl-{% if stocks_critiques %}8{% else %}12{% endif %}">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold d-flex justify-content-between">
+                    <span><i class="material-icons-round me-2"
+                            style="font-size:18px;vertical-align:middle;">list_alt</i>Dernières commandes</span>
+                    <a href="{% url 'commandes:commande_list' %}" class="btn btn-sm btn-outline-secondary">Voir
+                        toutes</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>N°</th>
+                                    <th>Type</th>
+                                    <th>Statut</th>
+                                    <th>Montant</th>
+                                    <th>Serveur</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cmd in dernieres_commandes %}
+                                <tr>
+                                    <td><a href="{% url 'commandes:commande_detail' cmd.pk %}"
+                                            class="text-primary fw-semibold small">{{ cmd.numero }}</a></td>
+                                    <td class="small">{{ cmd.get_type_commande_display }}</td>
+                                    <td><span class="badge bg-secondary">{{ cmd.get_statut_display }}</span></td>
+                                    <td class="small fw-semibold">{{ cmd.montant_total|intcomma }} FCFA</td>
+                                    <td class="small text-muted">{{ cmd.serveur.get_full_name|default:"-" }}</td>
+                                    <td class="small text-muted">{{ cmd.date_commande|date:"d/m H:i" }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-3">Aucune commande</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const caLabels = {{ ca_labels| safe }};
+    const caData = {{ ca_data| safe }};
+    const statutLabels = {{ statut_labels| safe }};
+    const statutData = {{ statut_data| safe }};
+
+    new Chart(document.getElementById('caChart'), {
+        type: 'line',
+        data: {
+            labels: caLabels,
+            datasets: [{
+                label: 'CA (FCFA)',
+                data: caData,
+                borderColor: '#6366f1',
+                backgroundColor: 'rgba(99,102,241,.1)',
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById('statutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: statutLabels,
+            datasets: [{ data: statutData, backgroundColor: ['#6366f1', '#f59e0b', '#10b981', '#ef4444', '#3b82f6', '#8b5cf6'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Gestion des Employés{% endblock %}
+{% block page_title %}Mes Employés{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="mb-0 fw-bold">Équipe du restaurant</h4>
+            <small class="text-muted">{{ nb_total }} employé(s) · {{ nb_actifs }} actif(s)</small>
+        </div>
+        <a href="{% url 'accounts:employee_create' %}" class="btn btn-success">
+            <i class="material-icons-round me-1" style="font-size:18px;vertical-align:middle;">person_add</i>
+            Créer un compte employé
+        </a>
+    </div>
+
+    <!-- Messages -->
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }} alert-dismissible fade show">
+        {{ msg|safe }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+
+    <!-- Tableau -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4 py-3">Employé</th>
+                            <th>Login</th>
+                            <th>Poste</th>
+                            <th>Téléphone</th>
+                            <th>Statut</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for emp in employes %}
+                        <tr>
+                            <td class="px-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                                        style="width:40px;height:40px;font-size:16px;">
+                                        {{ emp.first_name|first|upper }}{{ emp.last_name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ emp.get_full_name }}</div>
+                                        <small class="text-muted">{{ emp.email|default:"—" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><code>{{ emp.username }}</code></td>
+                            <td><span class="badge bg-secondary">{{ emp.get_role_display }}</span></td>
+                            <td>{{ emp.telephone|default:"—" }}</td>
+                            <td>
+                                {% if emp.is_active %}
+                                <span class="badge bg-success">Actif</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactif</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'accounts:employee_update' emp.pk %}"
+                                    class="btn btn-sm btn-outline-primary me-1" title="Modifier">
+                                    <i class="material-icons-round" style="font-size:16px;">edit</i>
+                                </a>
+                                <a href="{% url 'accounts:employee_toggle' emp.pk %}"
+                                    class="btn btn-sm {% if emp.is_active %}btn-outline-warning{% else %}btn-outline-success{% endif %}"
+                                    title="{% if emp.is_active %}Désactiver{% else %}Activer{% endif %}">
+                                    <i class="material-icons-round" style="font-size:16px;">
+                                        {% if emp.is_active %}block{% else %}check_circle{% endif %}
+                                    </i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-5">
+                                <i class="material-icons-round d-block mb-2" style="font-size:48px;opacity:.3;">group</i>
+                                Aucun employé enregistré.
+                                <a href="{% url 'accounts:employee_create' %}">Créer le premier</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédent</a>
+            </li>
+            {% endif %}
+            <li class="page-item active">
+                <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivant</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+</div>
+{% endblock %}

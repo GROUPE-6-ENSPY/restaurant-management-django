@@ -1,0 +1,64 @@
+{% extends 'client/base_client.html' %}
+{% load humanize %}
+
+{% block title %}Mes Commandes — Restaurant ENSPY{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-bold mb-4" style="color:#0f172a;">
+        <i class="material-icons-round" style="vertical-align:middle;color:#2563eb;margin-right:8px;">receipt_long</i>
+        Historique des commandes
+    </h2>
+
+    {% if commandes %}
+    <div class="row g-3">
+        {% for cmd in commandes %}
+        <div class="col-12">
+            <div class="card border-0 shadow-sm" style="border-radius:14px;">
+                <div class="card-body d-flex flex-wrap align-items-center gap-3 py-3 px-4">
+                    <div
+                        style="width:44px;height:44px;border-radius:12px;background:rgba(37,99,235,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="material-icons-round" style="color:#2563eb;">receipt</i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold" style="color:#0f172a;">{{ cmd.numero }}</div>
+                        <div class="text-muted small">{{ cmd.date_commande|date:"d/m/Y à H:i" }}</div>
+                    </div>
+                    <div>
+                        <span class="badge rounded-pill px-3 py-1"
+                            style="{% if cmd.statut == 'servi' or cmd.statut == 'livre' %}background:#d1fae5;color:#065f46;{% elif cmd.statut == 'annule' %}background:#fee2e2;color:#991b1b;{% elif cmd.statut == 'en_preparation' %}background:#dbeafe;color:#1e40af;{% else %}background:#fef3c7;color:#92400e;{% endif %}">
+                            {{ cmd.get_statut_display }}
+                        </span>
+                    </div>
+                    <div class="fw-bold" style="min-width:120px;text-align:right;font-size:16px;color:#0f172a;">
+                        {{ cmd.montant_total|floatformat:"0"|intcomma }} FCFA
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'client:order_tracking' cmd.pk %}" class="btn btn-sm btn-outline-primary"
+                            style="border-radius:8px;">Suivi</a>
+                        {% for fac in cmd.factures.all %}
+                        <a href="{% url 'client:invoice_pdf' fac.pk %}" class="btn btn-sm btn-outline-secondary"
+                            style="border-radius:8px;" title="Télécharger facture">
+                            <i class="material-icons-round" style="font-size:14px;">download</i> Facture
+                        </a>
+                        {% endfor %}
+                        {% if not cmd.est_payee %}
+                        <a href="{% url 'client:payment' cmd.pk %}" class="btn btn-sm btn-primary"
+                            style="border-radius:8px;">Payer</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="material-icons-round" style="font-size:64px;color:#e2e8f0;">receipt_long</i>
+        <h5 class="mt-3 fw-bold" style="color:#0f172a;">Aucune commande</h5>
+        <p class="text-muted">Explorez notre menu pour passer votre première commande.</p>
+        <a href="{% url 'client:menu' %}" class="btn btn-primary">Voir le menu</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

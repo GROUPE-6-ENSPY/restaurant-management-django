@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}Modifier la tâche{% else %}Nouvelle tâche{% endif %} — Cuisine{% endblock %}
+{% block page_title %}{% if object %}Modifier la tâche{% else %}Nouvelle tâche cuisine{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-xl-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent fw-semibold">
+                    <i class="material-icons-round me-2" style="font-size:18px;vertical-align:middle;">task_alt</i>
+                    {% if object %}Modification de la tâche{% else %}Créer une nouvelle tâche{% endif %}
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {% crispy form %}
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'cuisine:tache_list_chef' %}" class="btn btn-outline-secondary">
+                        <i class="material-icons-round me-1" style="font-size:16px;">arrow_back</i>Retour
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

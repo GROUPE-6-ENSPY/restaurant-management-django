@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Mes Tâches — Cuisinier{% endblock %}
+{% block page_title %}Mes Tâches Assignées{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+    <!-- Filtres statut -->
+    <div class="d-flex gap-2 mb-4 flex-wrap">
+        <a href="?"
+            class="btn btn-sm {% if not statut_actif %}btn-primary{% else %}btn-outline-secondary{% endif %}">Toutes</a>
+        {% for s, label in statuts %}
+        <a href="?statut={{ s }}"
+            class="btn btn-sm {% if statut_actif == s %}btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label
+            }}</a>
+        {% endfor %}
+    </div>
+
+    {% if taches %}
+    <div class="row g-3">
+        {% for tache in taches %}
+        <div class="col-xl-6">
+            <div class="card border-0 shadow-sm h-100
+        {% if tache.statut == 'en_cours' %}border-start border-info border-4
+        {% elif tache.statut == 'termine' %}border-start border-success border-4
+        {% elif tache.priorite == 'urgente' %}border-start border-danger border-4
+        {% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span class="badge bg-{{ tache.priorite_couleur }} me-1">{{ tache.get_priorite_display
+                                }}</span>
+                            <span class="badge bg-{{ tache.statut_couleur }}">{{ tache.get_statut_display }}</span>
+                        </div>
+                        {% if tache.date_echeance %}
+                        <span class="text-muted small">⏰ {{ tache.date_echeance|date:"d/m H:i" }}</span>
+                        {% endif %}
+                    </div>
+
+                    <h6 class="mb-2">{{ tache.titre }}</h6>
+                    {% if tache.description %}
+                    <p class="text-muted small mb-2">{{ tache.description|truncatechars:120 }}</p>
+                    {% endif %}
+
+                    {% if tache.notes_chef %}
+                    <div class="alert alert-info py-2 small mb-3">
+                        <strong>Chef :</strong> {{ tache.notes_chef }}
+                    </div>
+                    {% endif %}
+
+                    <div class="text-muted" style="font-size:11px;">
+                        Assigné par {{ tache.chef.get_full_name|default:"Chef" }} • {{ tache.date_creation|date:"d/m/Y
+                        H:i" }}
+                    </div>
+
+                    <!-- Boutons changement statut rapide -->
+                    {% if tache.statut != 'termine' and tache.statut != 'annule' %}
+                    <div class="mt-3 d-flex gap-2">
+                        {% if tache.statut == 'en_attente' %}
+                        <form method="post" action="{% url 'cuisine:tache_statut' tache.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="statut" value="en_cours">
+                            <button type="submit" class="btn btn-sm btn-info text-white">
+                                <i class="material-icons-round me-1" style="font-size:14px;">play_arrow</i>Commencer
+                            </button>
+                        </form>
+                        {% elif tache.statut == 'en_cours' %}
+                        <form method="post" action="{% url 'cuisine:tache_statut' tache.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="statut" value="termine">
+                            <button type="submit" class="btn btn-sm btn-success">
+                                <i class="material-icons-round me-1" style="font-size:14px;">done</i>Terminer
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'cuisine:tache_detail' tache.pk %}"
+                            class="btn btn-sm btn-outline-secondary">Détails</a>
+                    </div>
+                    {% else %}
+                    <div class="mt-3">
+                        <a href="{% url 'cuisine:tache_detail' tache.pk %}"
+                            class="btn btn-sm btn-outline-secondary">Voir</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}">Précédent</a>
+            </li>
+            {% endif %}
+            <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link"
+                    href="?page={{ page_obj.next_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}">Suivant</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-5 text-muted">
+        <i class="material-icons-round d-block mb-3" style="font-size:80px;opacity:.2;">task</i>
+        <h5>Aucune tâche assignée</h5>
+        <p>Le chef cuisinier ne vous a pas encore assigné de tâches.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}
